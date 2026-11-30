@@ -368,6 +368,9 @@ function ParticipantScores({ eventId }: { eventId: number }) {
           ))}
         </Table>
       </div>
+
+      <Pagination page={page} onChange={setPageNumber} />
+
       <h2 className="mb-3 mt-10 flex items-center gap-2 text-lg font-semibold">
         <Trophy className="h-5 w-5" aria-hidden />
         {t('participants.results')}
@@ -399,7 +402,7 @@ function ParticipantScores({ eventId }: { eventId: number }) {
               <td className={cell}>
                 <div className="font-medium">
                   {[result.userName, result.userLastName].filter(Boolean).join(' ')}
-                </div>                
+                </div>
               </td>
               <td className={`${cell} font-bold`}>{index + 1}</td>
               <td className={cell}>{result.title}</td>

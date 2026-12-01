@@ -18,7 +18,7 @@ export const LandingPage: React.FC = () => {
     dark:before:bg-black/50
     before:content-['']
   "        
-        style={{ backgroundImage: "url('public/2026-11-15 17.34.21.jpg" }}
+        style={{ backgroundImage: "url('/2026-11-15%2017.34.21.jpg')" }}
       >
         <div className="relative">
           <PageTitle />

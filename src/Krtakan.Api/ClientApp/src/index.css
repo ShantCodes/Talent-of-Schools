@@ -99,17 +99,24 @@
     text-align: right;
   }
 
+
   @media print {
-    body * {
-      visibility: hidden;
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
     }
 
-    #printable-table,
-    #printable-table * {
-      visibility: visible;
+    /* Default printing: Results table */
+    body:not(.print-start-list) * {
+      visibility: hidden !important;
     }
 
-    #printable-table {
+    body:not(.print-start-list) #printable-table,
+    body:not(.print-start-list) #printable-table * {
+      visibility: visible !important;
+    }
+
+    body:not(.print-start-list) #printable-table {
       display: block !important;
       position: absolute;
       left: 0;
@@ -118,9 +125,38 @@
       padding: 20px;
     }
 
-    @page {
-      size: A4 landscape;
-      margin: 10mm;
+    /* Start list printing */
+    body.print-start-list * {
+      visibility: hidden !important;
+    }
+
+    body.print-start-list #printable-start-list,
+    body.print-start-list #printable-start-list * {
+      visibility: visible !important;
+    }
+
+    body.print-start-list #printable-start-list {
+      display: block !important;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      padding: 20px;
+      background: white;
+      color: black;
+    }
+
+    body.print-start-list #printable-start-list table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    body.print-start-list #printable-start-list th,
+    body.print-start-list #printable-start-list td {
+      border: 1px solid black;
+      padding: 8px;
+      text-align: left;
     }
   }
+
 }

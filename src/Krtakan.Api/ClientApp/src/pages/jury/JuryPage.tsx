@@ -93,6 +93,48 @@ function ParticipantScores({ eventId }: { eventId: number }) {
     );
   }
 
+
+
+  async function handlePrintStartList() {
+    setPrinting(true);
+    setError('');
+
+    try {
+      const result = await participantsApi.byEvent(
+        eventId,
+        1,
+        10000,
+        appliedSchoolIds
+      );
+
+      if (!result.items?.length) {
+        setError('No participants found for the selected schools.');
+        return;
+      }
+
+      setPrintItems(result.items);
+
+      // Wait until React has rendered the start list.
+      await new Promise<void>(resolve => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => resolve());
+        });
+      });
+
+      document.body.classList.add('print-start-list');
+
+      window.print();
+
+      document.body.classList.remove('print-start-list');
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setPrinting(false);
+    }
+  }
+
+
+
   function applySchoolFilter() {
     setAppliedSchoolIds(draftSchoolIds);
     setPageNumber(1);
@@ -165,7 +207,16 @@ function ParticipantScores({ eventId }: { eventId: number }) {
   return (
     <>
       <Alert message={error} onClose={() => setError('')} />
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex flex-wrap justify-end gap-2">
+        <Button
+          icon={Printer}
+          variant="secondary"
+          onClick={handlePrintStartList}
+          disabled={printing}
+        >
+          {printing ? 'Preparing...' : 'Print'}
+        </Button>
+
         <Button
           icon={Filter}
           variant="secondary"
@@ -367,6 +418,42 @@ function ParticipantScores({ eventId }: { eventId: number }) {
             </tr>
           ))}
         </Table>
+      </div>
+      <div
+        id="printable-start-list"
+        className="hidden print:block"
+      >
+        <h1 className="mb-4 text-xl font-bold">
+          Start List
+        </h1>
+
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              <th className="border p-2">#</th>
+              <th className="border p-2">Name</th>
+              <th className="border p-2">School</th>
+              <th className="border p-2">Title</th>
+              <th className="border p-2">Author</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {printItems.map((participant, index) => (
+              <tr key={participant.id}>
+                <td className="border p-2">{index + 1}</td>
+                <td className="border p-2">
+                  {participant.fullName || '—'}
+                </td>
+                <td className="border p-2">
+                  {participant.school || '—'}
+                </td>
+                <td className="border p-2">{participant.title}</td>
+                <td className="border p-2">{participant.author}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       <Pagination page={page} onChange={setPageNumber} />

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Krtakan.Domain.Common;
 using Krtakan.Domain.Entities;
 using Krtakan.Domain.Interfaces;
@@ -19,34 +20,70 @@ public class EventParticipantRepository(AppDbContext context) : EfRepository<Eve
         return await Set.FirstOrDefaultAsync(p => p.UserId == userId && p.EventId == eventId, cancellationToken);
     }
 
+
+
     public async Task<PagedResult<EventParticipant>> GetParticipantsWithUserDetailsAsync(
-    int eventId,
-    int jurorId,
-    int pageNumber,
-    int pageSize,
-    List<int>? schoolIds,
-    CancellationToken cancellationToken = default)
+        int eventId,
+        int jurorId,
+        int pageNumber,
+        int pageSize,
+        List<int>? schoolIds,
+        CancellationToken cancellationToken = default)
     {
-        IQueryable<EventParticipant> query = Set.AsNoTracking()
-            .Where(p => p.EventId == eventId)
-            .Include(p => p.User).ThenInclude(s => s.School)
+        var baseQuery = Set.AsNoTracking()
+            .Where(p => p.EventId == eventId);
+
+        var totalCount = await baseQuery.CountAsync(cancellationToken);
+
+        IQueryable<EventParticipant> query = baseQuery
+            .Include(p => p.User)
+                .ThenInclude(u => u.School)
             .Include(p => p.Scorings.Where(s => s.JurorId == jurorId));
 
         if (schoolIds is { Count: > 0 })
         {
-            foreach (var schoolId in schoolIds.AsEnumerable().Reverse())
-            {
-                var id = schoolId;
+            var parameter = Expression.Parameter(
+                typeof(EventParticipant), "p");
 
-                query = query.OrderBy(p => p.User.SchoolId == id ? 0 : 1);
+            var user = Expression.Property(
+                parameter,
+                nameof(EventParticipant.User));
+
+            var schoolId = Expression.Property(
+                user,
+                nameof(User.SchoolId));
+
+            Expression priorityExpression = Expression.Constant(int.MaxValue);
+
+            for (int i = schoolIds.Count - 1; i >= 0; i--)
+            {
+                var schoolIdValue = Expression.Convert(
+                    Expression.Constant(schoolIds[i]),
+                    schoolId.Type);
+
+                var condition = Expression.Equal(
+                    schoolId,
+                    schoolIdValue);
+
+                priorityExpression = Expression.Condition(
+                    condition,
+                    Expression.Constant(i),
+                    priorityExpression);
             }
+
+            var prioritySelector =
+                Expression.Lambda<Func<EventParticipant, int>>(
+                    priorityExpression,
+                    parameter);
+
+            query = query
+                .OrderBy(prioritySelector)
+                .ThenBy(p => p.Id);
         }
         else
         {
             query = query.OrderBy(p => p.Id);
         }
-
-        var totalCount = await query.CountAsync(cancellationToken);
 
         var items = await query
             .Skip((pageNumber - 1) * pageSize)
@@ -54,8 +91,13 @@ public class EventParticipantRepository(AppDbContext context) : EfRepository<Eve
             .ToListAsync(cancellationToken);
 
         return new PagedResult<EventParticipant>(
-            items, totalCount, pageNumber, pageSize);
+            items,
+            totalCount,
+            pageNumber,
+            pageSize);
     }
+
+
 
     public async Task<List<EventParticipant>> GetParticipantsWithUserDetailsByIdsAsync(
     IEnumerable<int> participantIds,

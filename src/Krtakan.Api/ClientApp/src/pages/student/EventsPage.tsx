@@ -191,6 +191,10 @@ export function SignUpModal({ event, onClose, onDone }: { event: EventItem; onCl
       setError('Online competitions require an MP4 video.');
       return;
     }
+    if (!event.isOnline && file && !['.mp3', '.mp4', '.jpg', '.jpeg', '.png'].includes(file.name.slice(file.name.lastIndexOf('.')).toLowerCase())) {
+      setError('Offline submissions support only MP3, MP4, JPG, JPEG, and PNG files.');
+      return;
+    }
     setBusy(true); setError(''); setUploadProgress(0); setCompressionProgress(0);
     try {
       const submissionFile = event.isOnline && file
@@ -212,8 +216,10 @@ export function SignUpModal({ event, onClose, onDone }: { event: EventItem; onCl
         <Field label={t('studentEvents.workTitle')}><input value={title} onChange={e => setTitle(e.target.value)} required maxLength={255} /></Field>
         <Field label={t('common.author')}><input value={author} onChange={e => setAuthor(e.target.value)} required maxLength={100} /></Field>
         <Field label={event.isOnline ? 'Competition video (MP4)' : t('studentEvents.file')}>
-          <input type="file" accept={event.isOnline ? 'video/mp4,.mp4' : undefined} required={event.isOnline} onChange={e => setFile(e.target.files?.[0] ?? null)} className="!p-1.5 text-sm" />
-          {event.isOnline && <p className="mt-1 text-xs text-fg-muted">Your MP4 is compressed in this browser before upload. Keep this page open while it is processing.</p>}
+          <input type="file" accept={event.isOnline ? 'video/mp4,.mp4' : '.mp3,.mp4,.jpg,.jpeg,.png'} required={event.isOnline} onChange={e => setFile(e.target.files?.[0] ?? null)} className="!p-1.5 text-sm" />
+          {event.isOnline
+            ? <p className="mt-1 text-xs text-fg-muted">Your MP4 is compressed in this browser before upload. Keep this page open while it is processing.</p>
+            : <p className="mt-1 text-xs text-fg-muted">Supported formats: MP3, MP4, JPG, JPEG, and PNG.</p>}
         </Field>
         {busy && event.isOnline && compressionProgress < 100 && <div className="space-y-1" aria-live="polite">
           <div className="flex justify-between text-xs text-fg-muted"><span>Compressing video in your browser…</span><span>{compressionProgress}%</span></div>

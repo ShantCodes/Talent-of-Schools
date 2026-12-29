@@ -18,11 +18,26 @@ public class MediaController(IMediaService mediaService, IMemoryCache cache) : C
     [HttpGet("download/{id:int}")]
     public async Task<IActionResult> Download(int id, CancellationToken cancellationToken)
     {
-        var stream = await mediaService.GetFileStreamAsync(id, cancellationToken);
+        var media = await mediaService.GetMediaByIdAsync(id, cancellationToken);
+        if (media == null) return NotFound();
 
-        // For now, we'll just return the stream.
-        // In a real app, you'd want to set the Content-Type based on the extension.
-        return File(stream, "application/octet-stream", $"media_{id}");
+        var extension = Path.GetExtension(media.RelativePath).ToLowerInvariant();
+        var contentType = extension switch
+        {
+            ".mp4" or ".m4v" => "video/mp4",
+            ".webm" => "video/webm",
+            ".mov" => "video/quicktime",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            ".gif" => "image/gif",
+            ".pdf" => "application/pdf",
+            _ => "application/octet-stream"
+        };
+
+        var stream = await mediaService.GetFileStreamAsync(id, cancellationToken);
+        Response.Headers.CacheControl = "private, no-store";
+        return File(stream, contentType, enableRangeProcessing: true);
     }
 
     [HttpPost("stream-token/{id:int}")]

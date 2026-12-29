@@ -560,5 +560,5 @@ function VideoSubmissionPlayer({ mediaId }: { mediaId: number }) {
 
   if (error) return <span className="text-sm text-danger">{error}</span>;
   if (!source) return <span className="text-sm text-fg-subtle">Preparing video…</span>;
-  return <video className="w-64 max-w-full rounded-lg bg-black" controls preload="metadata" playsInline src={source} />;
+  return <video className="w-[28rem] max-w-full rounded-lg bg-black" controls preload="metadata" playsInline src={source} />;
 }

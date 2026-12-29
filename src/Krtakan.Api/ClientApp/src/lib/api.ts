@@ -65,6 +65,33 @@ export async function api<T = void>(path: string, init: RequestInit = {}): Promi
   return readBody<T>(response)
 }
 
+
+export function uploadWithProgress<T>(path: string, body: FormData, onProgress: (percent: number) => void): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', apiUrl(path))
+    const token = authStore.getToken()
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
+    xhr.upload.onprogress = event => {
+      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100))
+    }
+    xhr.onerror = () => reject(new Error(translate('error.generic')))
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        onProgress(100)
+        try { resolve((xhr.responseText ? JSON.parse(xhr.responseText) : undefined) as T) }
+        catch { reject(new Error(translate('error.generic'))) }
+      } else {
+        try {
+          const error = JSON.parse(xhr.responseText) as { detail?: string; title?: string; errors?: Record<string, string[]> }
+          reject(new Error(error.errors ? Object.values(error.errors).flat().join(' ') : error.detail ?? error.title ?? translate('error.generic')))
+        } catch { reject(new Error(translate('error.generic'))) }
+      }
+    }
+    xhr.send(body)
+  })
+}
+
 export const json = (method: string, body?: unknown): RequestInit =>
   ({ method, body: body === undefined ? undefined : JSON.stringify(body) })
 

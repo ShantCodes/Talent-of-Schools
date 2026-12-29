@@ -97,6 +97,7 @@ export function EventDetailsPage() {
     [eventId]
   );
   const [joining, setJoining] = useState(false);
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false);
   const [shareNotice, setShareNotice] = useState('');
   const [shareError, setShareError] = useState('');
   const [qrOpen, setQrOpen] = useState(false);
@@ -107,6 +108,10 @@ export function EventDetailsPage() {
   const [resultsLoading, setResultsLoading] = useState(false);
   const [resultsError, setResultsError] = useState('');
   const [resultsRefresh, setResultsRefresh] = useState(0);
+
+  useEffect(() => {
+    setDescriptionExpanded(false);
+  }, [event?.id]);
 
   useEffect(() => {
     let objectUrl: string | null = null;
@@ -230,9 +235,19 @@ export function EventDetailsPage() {
             <span>{formatDate(event.startDate)} – {formatDate(event.endDate)}</span>
           </div>
           <h1 className="text-2xl font-bold text-fg sm:text-3xl">{event.name}</h1>
-          <div className="mt-6 whitespace-pre-wrap break-words text-sm leading-7 text-fg-muted">
+          <div className={`mt-6 break-words text-sm leading-7 text-fg-muted whitespace-pre-wrap ${descriptionExpanded ? '' : 'line-clamp-10'}`}>
             {event.description || t('eventDetails.noDescription')}
           </div>
+          {(event.description?.length ?? 0) > 600 && (
+            <button
+              type="button"
+              onClick={() => setDescriptionExpanded(value => !value)}
+              className="mt-2 text-sm font-semibold text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              aria-expanded={descriptionExpanded}
+            >
+              {descriptionExpanded ? t('eventDetails.readLess') : t('eventDetails.readMore')}
+            </button>
+          )}
           {(event.minBirthDate || event.maxBirthDate) && (
             <div className="mt-6 rounded-xl bg-surface-muted p-4">
               <h2 className="text-sm font-semibold text-fg">{t('eventDetails.ageEligibility')}</h2>

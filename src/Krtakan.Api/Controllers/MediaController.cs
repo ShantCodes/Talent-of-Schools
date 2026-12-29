@@ -30,7 +30,10 @@ public class MediaController(IMediaService mediaService, IMemoryCache cache) : C
     public async Task<IActionResult> CreateStreamToken(int id, CancellationToken cancellationToken)
     {
         var media = await mediaService.GetMediaByIdAsync(id, cancellationToken);
-        if (media == null || !string.Equals(Path.GetExtension(media.RelativePath), ".mp4", StringComparison.OrdinalIgnoreCase))
+        var extension = media == null ? string.Empty : Path.GetExtension(media.RelativePath);
+        if (media == null ||
+            (!string.Equals(extension, ".mp4", StringComparison.OrdinalIgnoreCase) &&
+             !string.Equals(extension, ".webm", StringComparison.OrdinalIgnoreCase)))
             return NotFound();
 
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));

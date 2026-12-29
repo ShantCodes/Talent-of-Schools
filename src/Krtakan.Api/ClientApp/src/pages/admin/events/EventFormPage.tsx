@@ -83,9 +83,15 @@ function EventForm({ event, bare }: { event: EventItem | null; bare?: boolean })
         <textarea value={form.description} onChange={set('description')} required rows={4}
           className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2" />
       </Field>
-      <label className="flex items-center justify-between rounded-lg border border-line-strong p-4">
+      <label className="flex cursor-pointer items-center justify-between rounded-lg border border-line-strong p-4">
         <span><span className="block text-sm font-medium">Online competition</span><span className="text-xs text-fg-subtle">Competitors submit MP4 videos for jury review.</span></span>
-        <input type="checkbox" checked={form.isOnline} onChange={e => setForm(f => ({ ...f, isOnline: e.target.checked }))} className="h-5 w-5 accent-primary" />
+        <span className="flex items-center gap-3">
+          <span className="text-xs font-medium text-fg-muted">{form.isOnline ? 'Online' : 'Offline'}</span>
+          <input type="checkbox" role="switch" checked={form.isOnline} onChange={e => setForm(f => ({ ...f, isOnline: e.target.checked }))} className="peer sr-only" />
+          <span aria-hidden="true" className="relative h-6 w-11 rounded-full bg-gray-300 transition-colors peer-checked:bg-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary dark:bg-gray-700">
+            <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+          </span>
+        </span>
       </label>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label={t('events.field.start')}><input type="datetime-local" value={form.startDate} onChange={set('startDate')} required /></Field>

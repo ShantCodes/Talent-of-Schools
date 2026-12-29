@@ -6,8 +6,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../i18n/I18nContext';
-import { eventsApi, findById, usersApi } from '../../lib/endpoints';
-import type { EventItem } from '../../lib/endpoints';
+import { eventsApi, findById, participantsApi, usersApi } from '../../lib/endpoints';
+import type { EventItem, ParticipantResult } from '../../lib/endpoints';
 import {
   Alert, Button, Modal, errorText, formatDate, useLoaded
 } from '../../components/ui';
@@ -44,6 +44,10 @@ export function EventDetailsPage() {
   const [qrError, setQrError] = useState('');
   const [profilePicture, setProfilePicture] = useState<string | null>(null);
   const [pictureFailed, setPictureFailed] = useState(false);
+  const [myResults, setMyResults] = useState<ParticipantResult[]>([]);
+  const [resultsLoading, setResultsLoading] = useState(false);
+  const [resultsError, setResultsError] = useState('');
+  const [resultsRefresh, setResultsRefresh] = useState(0);
 
   useEffect(() => {
     let objectUrl: string | null = null;
@@ -64,6 +68,21 @@ export function EventDetailsPage() {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [user?.profilePictureMediaId, user?.profilePictureUrl]);
+
+  useEffect(() => {
+    let active = true;
+    if (!event?.id || !hasRole('Student')) {
+      setMyResults([]);
+      return () => { active = false; };
+    }
+    setResultsLoading(true);
+    setResultsError('');
+    participantsApi.myResults(event.id)
+      .then(results => { if (active) setMyResults(results); })
+      .catch(err => { if (active) setResultsError(errorText(err)); })
+      .finally(() => { if (active) setResultsLoading(false); });
+    return () => { active = false; };
+  }, [event?.id, hasRole, resultsRefresh]);
 
   const eventUrl = typeof window !== 'undefined' ? window.location.href : '';
   const statusEnded = event ? Date.now() > new Date(event.endDate).getTime() : false;
@@ -163,6 +182,34 @@ export function EventDetailsPage() {
               </p>
             </div>
           )}
+          {hasRole('Student') && (
+            <section className="mt-8 border-t border-line pt-6">
+              <h2 className="mb-4 text-lg font-semibold text-fg">{t('studentEvents.mySubmission')}</h2>
+              {resultsLoading && <p className="text-sm text-fg-muted">{t('eventDetails.loading')}</p>}
+              {resultsError && <Alert message={resultsError} />}
+              {!resultsLoading && myResults.length === 0 && !resultsError && (
+                <p className="text-sm text-fg-muted">{t('participants.results')}</p>
+              )}
+              <div className="space-y-3">
+                {myResults.map(result => (
+                  <div key={result.eventParticipantId} className="rounded-xl border border-line bg-surface-muted p-4">
+                    <h3 className="font-semibold text-fg">{result.title}</h3>
+                    <p className="mt-1 text-sm text-fg-muted">{t('common.author')}: {result.author}</p>
+                    <div className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3">
+                      <div>
+                        <p className="text-xs text-fg-muted">{t('participants.col.average')}</p>
+                        <p className="mt-1 text-lg font-bold">{result.averageScore.toFixed(2)} / 5</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-fg-muted">{t('participants.col.rank')}</p>
+                        <p className="mt-1 text-lg font-bold">#{result.rank}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
           {shareNotice && <div className="mt-5 flex items-center gap-2 text-sm text-success"><Check className="h-4 w-4" />{shareNotice}</div>}
           {shareError && <Alert message={shareError} />}
         </section>
@@ -220,7 +267,7 @@ export function EventDetailsPage() {
         <SignUpModal
           event={event}
           onClose={() => setJoining(false)}
-          onDone={() => setJoining(false)}
+          onDone={() => { setJoining(false); setResultsRefresh(value => value + 1); }}
         />
       )}
       {qrOpen && (

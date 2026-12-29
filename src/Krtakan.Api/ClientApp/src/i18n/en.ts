@@ -307,6 +307,8 @@ export const en = {
   'eventDetails.completeProfile': 'Complete profile',
   'eventDetails.ageEligibility': 'Age eligibility',
   'eventDetails.noDescription': 'No description has been provided for this event.',
+  'eventDetails.readMore': 'Read more',
+  'eventDetails.readLess': 'Show less',
   'eventDetails.alreadyRegistered': 'You are already registered for this event.',
   'eventDetails.registrationClosed': 'Registration is closed because this event has ended.',
   'eventDetails.ageIneligible': 'Your birth date does not meet this event’s age requirements, or it is missing from your profile.',

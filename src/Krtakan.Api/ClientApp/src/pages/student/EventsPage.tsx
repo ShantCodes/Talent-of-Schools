@@ -198,7 +198,7 @@ export function SignUpModal({ event, onClose, onDone }: { event: EventItem; onCl
       await participantsApi.signUp(event.id, title.trim(), author.trim(), submissionFile, setUploadProgress);
       onDone();
     } catch (err) {
-      setError(`${errorText(err)} ${t('studentEvents.alreadyHint')}`);
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }

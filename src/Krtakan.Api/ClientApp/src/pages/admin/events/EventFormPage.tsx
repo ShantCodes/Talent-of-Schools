@@ -50,7 +50,7 @@ function EventForm({ event, bare }: { event: EventItem | null; bare?: boolean })
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const set = (key: keyof FormState) => (e: { target: { value: string } }) => setForm(f => ({ ...f, [key]: e.target.value }));
+  const set = (key: Exclude<keyof FormState, 'isOnline'>) => (e: { target: { value: string } }) => setForm(f => ({ ...f, [key]: e.target.value }));
 
   async function submit(e: FormEvent) {
     e.preventDefault();

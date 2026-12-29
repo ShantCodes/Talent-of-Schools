@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CircleCheck, LoaderCircle, Star, Trophy, Printer, Filter, X } from 'lucide-react';
+import { CircleCheck, LoaderCircle, Star, Trophy, Printer, Filter, X, Pencil } from 'lucide-react';
 import { eventsApi, participantsApi, schoolsApi, scoringApi } from '../../lib/endpoints';
 import type { EventItem, Participant } from '../../lib/endpoints';
 import { api, apiUrl, downloadMedia } from '../../lib/api';
@@ -81,6 +81,7 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
   const [scores, setScores] = useState<Record<number, number>>({});
   // const [submitted, setSubmitted] = useState<Record<number, number>>({});
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [editingScoreId, setEditingScoreId] = useState<number | null>(null);
 
   const [printItems, setPrintItems] = useState<Participant[]>([]);
   const [printing, setPrinting] = useState(false);
@@ -181,15 +182,19 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
     setError('');
 
     try {
-      await scoringApi.score({
-        eventParticipantId: participant.id,
-        jurorId: user!.id,
-        eventId,
-        score
-      });
+      if (editingScoreId === participant.id) {
+        await scoringApi.update(participant.id, eventId, score);
+        setEditingScoreId(null);
+      } else {
+        await scoringApi.score({
+          eventParticipantId: participant.id,
+          jurorId: user!.id,
+          eventId,
+          score
+        });
+      }
 
       participant.score = score;
-
       await loadResults();
 
     } catch (e) {
@@ -383,7 +388,7 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
                   : <span className="text-fg-subtle">—</span>}
               </td>
               <td className={cell}>
-                {participant.score !== null && participant.score !== undefined ? (
+                {participant.score !== null && participant.score !== undefined && editingScoreId !== participant.id ? (
                   <span className="inline-flex flex-wrap items-center gap-2 font-semibold text-success">
                     <StarRating
                       value={participant.score}
@@ -394,6 +399,18 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
                       <CircleCheck className="h-4 w-4" aria-hidden />
                       {t('jury.scored', { score: participant.score })}
                     </span>
+                    <button
+                      type="button"
+                      title="Edit score"
+                      aria-label="Edit score"
+                      onClick={() => {
+                        setScores(current => ({ ...current, [participant.id]: participant.score! }));
+                        setEditingScoreId(participant.id);
+                      }}
+                      className="rounded p-1 text-yellow-500 transition hover:bg-yellow-500/10 hover:text-yellow-600"
+                    >
+                      <Pencil className="h-4 w-4" aria-hidden />
+                    </button>
                   </span>
                 ) : (
                   <div className="flex flex-wrap items-center gap-2">
@@ -414,6 +431,18 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
                     >
                       {t('jury.submit')}
                     </Button>
+                    {editingScoreId === participant.id && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingScoreId(null)}
+                        disabled={busyId === participant.id}
+                        className="rounded p-1 text-fg-subtle hover:bg-surface-muted"
+                        aria-label="Cancel score edit"
+                        title="Cancel"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 )}
               </td>
@@ -547,6 +576,7 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
 function VideoSubmissionPlayer({ mediaId }: { mediaId: number }) {
   const [source, setSource] = useState('');
   const [error, setError] = useState('');
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -560,5 +590,31 @@ function VideoSubmissionPlayer({ mediaId }: { mediaId: number }) {
 
   if (error) return <span className="text-sm text-danger">{error}</span>;
   if (!source) return <span className="text-sm text-fg-subtle">Preparing video…</span>;
-  return <video className="w-[28rem] max-w-full rounded-lg bg-black" controls preload="metadata" playsInline src={source} />;
+
+  return (
+    <div className={expanded ? 'relative w-72 max-w-full' : 'w-24'}>
+      <video
+        className={expanded
+          ? 'h-40 w-72 max-w-full rounded-lg bg-black object-contain'
+          : 'h-10 w-24 cursor-pointer rounded-xl bg-black object-cover'}
+        controls={expanded}
+        preload="metadata"
+        playsInline
+        src={source}
+        onClick={() => { if (!expanded) setExpanded(true); }}
+        aria-label={expanded ? 'Video submission player' : 'Open video submission'}
+      />
+      {expanded && (
+        <button
+          type="button"
+          onClick={() => setExpanded(false)}
+          className="absolute -right-2 -top-2 rounded-full bg-gray-900 p-1 text-white shadow hover:bg-gray-700"
+          aria-label="Collapse video"
+          title="Collapse video"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
+    </div>
+  );
 }

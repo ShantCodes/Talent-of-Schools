@@ -304,6 +304,8 @@ export const fa: Record<MessageKey, string> = {
   'eventDetails.completeProfile': 'تکمیل پروفایل',
   'eventDetails.ageEligibility': 'شرایط سنی',
   'eventDetails.noDescription': 'توضیحی برای این رویداد ثبت نشده است.',
+  'eventDetails.readMore': 'بیشتر بخوانید',
+  'eventDetails.readLess': 'نمایش کمتر',
   'eventDetails.alreadyRegistered': 'شما قبلاً در این رویداد ثبت‌نام کرده‌اید.',
   'eventDetails.registrationClosed': 'مهلت ثبت‌نام به دلیل پایان رویداد تمام شده است.',
   'eventDetails.ageIneligible': 'تاریخ تولد شما با شرایط سنی این رویداد مطابقت ندارد یا در پروفایل ثبت نشده است.',

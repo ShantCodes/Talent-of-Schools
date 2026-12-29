@@ -18,7 +18,8 @@ public class EventService(IEventRepository eventRepository, IUnitOfWork unitOfWo
             StartDate = request.StartDate,
             EndDate = request.EndDate,
             MinBirthDate = request.MinBirthDate,
-            MaxBirthDate = request.MaxBirthDate
+            MaxBirthDate = request.MaxBirthDate,
+            IsOnline = request.IsOnline
         };
 
         await eventRepository.AddAsync(eventEntity, cancellationToken);
@@ -59,7 +60,8 @@ public class EventService(IEventRepository eventRepository, IUnitOfWork unitOfWo
                     null,
                     null,
                     null,
-                    null
+                    null,
+                    e.IsOnline
                 );
             }
 
@@ -95,7 +97,8 @@ public class EventService(IEventRepository eventRepository, IUnitOfWork unitOfWo
                 userParticipant.Title,
                 userParticipant.Author,
                 averageScore,
-                rank
+                rank,
+                e.IsOnline
             );
         }).ToList();
 
@@ -137,6 +140,7 @@ public class EventService(IEventRepository eventRepository, IUnitOfWork unitOfWo
         entity.EndDate = request.EndDate;
         entity.MinBirthDate = request.MinBirthDate;
         entity.MaxBirthDate = request.MaxBirthDate;
+        entity.IsOnline = request.IsOnline;
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return true;

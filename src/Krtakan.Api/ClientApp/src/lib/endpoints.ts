@@ -16,7 +16,7 @@ export type EventItem = {
   rank: number | null;
   isOnline: boolean;
 }
-export type EventInput = Omit<EventItem, 'id'>
+export type EventInput = Pick<EventItem, 'name' | 'description' | 'startDate' | 'endDate' | 'minBirthDate' | 'maxBirthDate' | 'isOnline'>
 
 export type Participant = {
   id: number;

@@ -19,7 +19,7 @@ public class ScoringController : ControllerBase
     }
 
     [HttpPut("{eventId:int}/{participantId:int}")]
-    [Authorize(Roles = "Juror")]
+    [Authorize(Roles = "Juror,Admin")]
     public async Task<IActionResult> UpdateScoring(int eventId, int participantId, [FromBody] UpdateScoringRequest request)
     {
         var jurorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

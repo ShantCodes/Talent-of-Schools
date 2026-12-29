@@ -28,7 +28,7 @@ public sealed class FfmpegVideoCompressionService : IVideoCompressionService
                 RedirectStandardOutput = false,
                 CreateNoWindow = true
             };
-            foreach (var argument in new[] { "-y", "-i", inputPath, "-map", "0:v:0", "-map", "0:a?", "-vf", "scale=1280:1280:force_original_aspect_ratio=decrease", "-c:v", "libx264", "-preset", "medium", "-crf", "28", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", outputPath })
+            foreach (var argument in new[] { "-y", "-i", inputPath, "-map", "0:v:0", "-map", "0:a?", "-vf", "scale=1280:1280:force_original_aspect_ratio=decrease:force_divisible_by=2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "28", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", outputPath })
                 startInfo.ArgumentList.Add(argument);
 
             using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Unable to start FFmpeg.");

@@ -19,3 +19,8 @@ public record ScoringResponse(
     decimal Score,
     int? PerformanceId
 );
+
+public record UpdateScoringRequest(decimal Score)
+{
+    public bool IsValid => Score >= 1 && Score <= 5;
+}

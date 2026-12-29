@@ -18,6 +18,7 @@ import { UserEditPage } from './pages/admin/users/UserEditPage';
 import { RoleFormPage, RoleListPage } from './pages/admin/roles/RolePages';
 import { SchoolFormPage, SchoolListPage } from './pages/admin/schools/SchoolPages';
 import { StudentEventsPage } from './pages/student/EventsPage';
+import { EventDetailsPage } from './pages/student/EventDetailsPage';
 import { JuryPage } from './pages/jury/JuryPage';
 import { AccountPage } from './pages/account/AccountPage';
 import { Footer } from './components/Footer';
@@ -45,6 +46,7 @@ export default function App() {
             </Route>
             <Route element={<ProtectedRoute roles={[Roles.Student, Roles.Admin, Roles.Juror]} />}>
               <Route path="/events" element={<StudentEventsPage />} />
+              <Route path="/events/:id" element={<EventDetailsPage />} />
             </Route>
             <Route element={<ProtectedRoute roles={[Roles.Juror, Roles.Admin]} />}>
               <Route path="/jury" element={<JuryPage />} />

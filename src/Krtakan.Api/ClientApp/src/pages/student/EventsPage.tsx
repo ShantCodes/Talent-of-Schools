@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Cake, CalendarClock, CalendarDays, LoaderCircle, Lock, Send, Upload, X, Trophy, Star, FileText, UserRound } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { eventsApi, participantsApi } from '../../lib/endpoints';
+import { compressVideoInBrowser } from '../../lib/videoCompression';
 import type { EventItem } from '../../lib/endpoints';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../i18n/I18nContext';
@@ -175,6 +176,7 @@ function SignUpModal({ event, onClose, onDone }: { event: EventItem; onClose: ()
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [compressionProgress, setCompressionProgress] = useState(0);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -182,9 +184,12 @@ function SignUpModal({ event, onClose, onDone }: { event: EventItem; onClose: ()
       setError('Online competitions require an MP4 video.');
       return;
     }
-    setBusy(true); setError(''); setUploadProgress(0);
+    setBusy(true); setError(''); setUploadProgress(0); setCompressionProgress(0);
     try {
-      await participantsApi.signUp(event.id, title.trim(), author.trim(), file, setUploadProgress);
+      const submissionFile = event.isOnline && file
+        ? await compressVideoInBrowser(file, setCompressionProgress)
+        : file;
+      await participantsApi.signUp(event.id, title.trim(), author.trim(), submissionFile, setUploadProgress);
       onDone();
     } catch (err) {
       setError(`${errorText(err)} ${t('studentEvents.alreadyHint')}`);
@@ -201,9 +206,13 @@ function SignUpModal({ event, onClose, onDone }: { event: EventItem; onClose: ()
         <Field label={t('common.author')}><input value={author} onChange={e => setAuthor(e.target.value)} required maxLength={100} /></Field>
         <Field label={event.isOnline ? 'Competition video (MP4)' : t('studentEvents.file')}>
           <input type="file" accept={event.isOnline ? 'video/mp4,.mp4' : undefined} required={event.isOnline} onChange={e => setFile(e.target.files?.[0] ?? null)} className="!p-1.5 text-sm" />
-          {event.isOnline && <p className="mt-1 text-xs text-fg-muted">Upload an MP4 video. The server will optimize its size after upload.</p>}
+          {event.isOnline && <p className="mt-1 text-xs text-fg-muted">Your MP4 is compressed in this browser before upload. Keep this page open while it is processing.</p>}
         </Field>
-        {busy && <div className="space-y-1" aria-live="polite">
+        {busy && event.isOnline && compressionProgress < 100 && <div className="space-y-1" aria-live="polite">
+          <div className="flex justify-between text-xs text-fg-muted"><span>Compressing video in your browser…</span><span>{compressionProgress}%</span></div>
+          <div className="h-2 overflow-hidden rounded-full bg-surface-muted"><div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${compressionProgress}%` }} /></div>
+        </div>}
+        {busy && (compressionProgress >= 100 || !event.isOnline) && <div className="space-y-1" aria-live="polite">
           <div className="flex justify-between text-xs text-fg-muted"><span>Uploading video…</span><span>{uploadProgress}%</span></div>
           <div className="h-2 overflow-hidden rounded-full bg-surface-muted"><div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${uploadProgress}%` }} /></div>
         </div>}

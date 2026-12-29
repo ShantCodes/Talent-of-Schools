@@ -22,4 +22,17 @@ public class MediaController(IMediaService mediaService) : ControllerBase
         // In a real app, you'd want to set the Content-Type based on the extension.
         return File(stream, "application/octet-stream", $"media_{id}");
     }
+
+    [HttpGet("stream/{id:int}")]
+    [Authorize(Roles = "Admin,Juror")]
+    public async Task<IActionResult> Stream(int id, CancellationToken cancellationToken)
+    {
+        var media = await mediaService.GetMediaByIdAsync(id, cancellationToken);
+        if (media == null) return NotFound();
+
+        var extension = Path.GetExtension(media.RelativePath).ToLowerInvariant();
+        var contentType = extension == ".mp4" ? "video/mp4" : "application/octet-stream";
+        var stream = await mediaService.GetFileStreamAsync(id, cancellationToken);
+        return File(stream, contentType, enableRangeProcessing: true);
+    }
 }

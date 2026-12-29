@@ -34,7 +34,7 @@ public class EventParticipantService(
 
         if (existingEvent.IsOnline && (request.FileStream == null || !isSupportedOnlineVideo))
         {
-            throw new AppException("Online competitions require a supported MP4 video submission.", 400);
+            throw new AppException("Online competitions require an MP4 or WebM video submission.", 400);
         }
 
         if (existingEvent.IsOnline && string.IsNullOrWhiteSpace(request.FileName))

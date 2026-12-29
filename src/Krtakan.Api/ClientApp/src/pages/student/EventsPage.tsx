@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Cake, CalendarClock, CalendarDays, LoaderCircle, Lock, Send, Upload, X, Trophy, Star, FileText, UserRound } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { eventsApi, participantsApi } from '../../lib/endpoints';
@@ -53,13 +52,18 @@ export function StudentEventsPage() {
       {!loading && items.length === 0 && <p className="text-fg-subtle">{t('studentEvents.none')}</p>}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {items.map(event => {
-          const hasSubmission = event.title !== null;
           const status = eventStatus(event);
           const isEligible = isBirthDateEligible(event, user?.birthDate);
           return (
-            <article key={event.id} className="flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-sm">
+            <article key={event.id} className="relative flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-sm transition-shadow hover:shadow-md">
+              <Link
+                to={`/events/${event.id}`}
+                aria-label={event.name}
+                className="absolute inset-0 z-0 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              />
+              <div className="relative z-10 flex flex-1 flex-col pointer-events-none">
               <div className="flex items-start justify-between gap-3">
-                <h2 className="text-lg font-semibold"><Link to={`/events/${event.id}`} className="hover:text-primary hover:underline">{event.name}</Link></h2>
+                <h2 className="text-lg font-semibold">{event.name}</h2>
                 <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${status.style}`}>{t(status.label)}</span>
               </div>
               <p className="mt-2 flex-1 text-sm text-fg-muted">{event.description}</p>
@@ -73,7 +77,7 @@ export function StudentEventsPage() {
                   </div>
                 )}
               </dl>
-              {hasSubmission && (
+              {event.title !== null && (
                 <div className="mt-4 rounded-xl border border-line bg-surface-muted p-4">
                   <div className="mb-3 flex items-center gap-2">
                     <FileText className="h-4 w-4 text-primary" />
@@ -142,7 +146,7 @@ export function StudentEventsPage() {
               )}
               {isStudent && (
                 <Button
-                  className="mt-4"
+                  className="pointer-events-auto mt-4"
                   icon={status.ended || !isEligible ? Lock : Send}
                   disabled={status.ended || !isEligible}
                   onClick={() => setJoining(event)}
@@ -154,6 +158,7 @@ export function StudentEventsPage() {
                       : t('studentEvents.signUp')}
                 </Button>
               )}
+              </div>
             </article>
           );
         })}

@@ -8,6 +8,7 @@ public interface IEventParticipantRepository : IRepository<EventParticipant>
 {
     Task<PagedResult<EventParticipant>> GetParticipantsByEventIdAsync(int eventId, int pageNumber, int pageSize, CancellationToken cancellationToken = default);
     Task<EventParticipant?> GetEventParticipantByUserIdAndEventIdAsync(int userId, int eventId, CancellationToken cancellationToken = default);
+    Task<List<EventParticipant>> GetMyParticipantsByEventIdAsync(int userId, int eventId, CancellationToken cancellationToken = default);
     Task<PagedResult<EventParticipant>> GetParticipantsWithUserDetailsAsync(
         int eventId,
         int jurorId,

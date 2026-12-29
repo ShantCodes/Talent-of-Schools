@@ -169,6 +169,7 @@ public class EventParticipantService(
         return submissions.Select(participant => new ParticipantResultViewModel
         {
             EventParticipantId = participant.Id,
+            DocumentId = participant.DocumentId,
             Rank = ranks.TryGetValue(participant.Id, out var rank) ? rank : null,
             Title = participant.Title,
             Author = participant.Author,

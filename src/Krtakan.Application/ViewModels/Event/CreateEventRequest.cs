@@ -9,5 +9,6 @@ public record CreateEventRequest(
     [Required] DateTime StartDate,
     [Required] DateTime EndDate,
     DateOnly? MinBirthDate,
-    DateOnly? MaxBirthDate
+    DateOnly? MaxBirthDate,
+    bool IsOnline = false
 ); // Wait, is IRequest from something?

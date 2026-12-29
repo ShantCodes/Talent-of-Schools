@@ -31,6 +31,7 @@ export function EventDetailsPage() {
   const eventId = Number(id);
   const { t } = useI18n();
   const { user, hasRole } = useAuth();
+  const isStudent = hasRole('Student');
   const { data: event, loading, error } = useLoaded<EventItem>(
     () => Number.isSafeInteger(eventId) && eventId > 0
       ? findById(eventsApi.list, eventId)
@@ -87,7 +88,6 @@ export function EventDetailsPage() {
   const eventUrl = typeof window !== 'undefined' ? window.location.href : '';
   const statusEnded = event ? Date.now() > new Date(event.endDate).getTime() : false;
   const eligible = event ? isBirthDateEligible(event, user?.birthDate) : false;
-  const isStudent = hasRole('Student');
   const canSignUp = isStudent && !statusEnded && eligible;
 
   async function copyEventUrl() {

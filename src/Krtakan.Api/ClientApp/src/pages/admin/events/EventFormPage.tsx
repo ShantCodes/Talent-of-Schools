@@ -14,7 +14,7 @@ const toLocalInput = (iso: string) => {
   return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 };
 
-const emptyForm = { name: '', description: '', startDate: '', endDate: '', minBirthDate: '', maxBirthDate: '' };
+const emptyForm = { name: '', description: '', startDate: '', endDate: '', minBirthDate: '', maxBirthDate: '', isOnline: false };
 type FormState = typeof emptyForm;
 
 const toForm = (event: EventItem): FormState => ({
@@ -24,6 +24,7 @@ const toForm = (event: EventItem): FormState => ({
   endDate: toLocalInput(event.endDate),
   minBirthDate: event.minBirthDate ?? '',
   maxBirthDate: event.maxBirthDate ?? '',
+  isOnline: event.isOnline ?? false,
 });
 
 /** Create page at /admin/events/new, edit page at /admin/events/:id/edit. */
@@ -62,6 +63,7 @@ function EventForm({ event, bare }: { event: EventItem | null; bare?: boolean })
       endDate: new Date(form.endDate).toISOString(),
       minBirthDate: form.minBirthDate || null,
       maxBirthDate: form.maxBirthDate || null,
+      isOnline: form.isOnline,
     };
     try {
       if (event) await eventsApi.update(event.id, input);
@@ -81,6 +83,10 @@ function EventForm({ event, bare }: { event: EventItem | null; bare?: boolean })
         <textarea value={form.description} onChange={set('description')} required rows={4}
           className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2" />
       </Field>
+      <label className="flex items-center justify-between rounded-lg border border-line-strong p-4">
+        <span><span className="block text-sm font-medium">Online competition</span><span className="text-xs text-fg-subtle">Competitors submit MP4 videos for jury review.</span></span>
+        <input type="checkbox" checked={form.isOnline} onChange={e => setForm(f => ({ ...f, isOnline: e.target.checked }))} className="h-5 w-5 accent-primary" />
+      </label>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label={t('events.field.start')}><input type="datetime-local" value={form.startDate} onChange={set('startDate')} required /></Field>
         <Field label={t('events.field.end')}><input type="datetime-local" value={form.endDate} onChange={set('endDate')} required /></Field>

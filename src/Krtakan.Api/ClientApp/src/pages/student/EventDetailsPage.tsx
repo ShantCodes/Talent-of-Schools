@@ -117,7 +117,7 @@ export function EventDetailsPage() {
 
   const profileComplete = Boolean(
     user?.name?.trim() && user?.lastName?.trim() && user?.email?.trim() &&
-    user?.phoneNumber?.trim() && user?.birthDate && user?.schoolId != null &&
+    user?.phoneNumber?.trim() && user?.birthDate && user?.schoolName?.trim() &&
     user?.grade != null && (user?.profilePictureMediaId || user?.profilePictureUrl)
   );
 

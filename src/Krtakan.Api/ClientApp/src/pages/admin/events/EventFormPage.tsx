@@ -88,9 +88,7 @@ function EventForm({ event, bare }: { event: EventItem | null; bare?: boolean })
         <span className="flex items-center gap-3">
           <span className="text-xs font-medium text-fg-muted">{form.isOnline ? 'Online' : 'Offline'}</span>
           <input type="checkbox" role="switch" checked={form.isOnline} onChange={e => setForm(f => ({ ...f, isOnline: e.target.checked }))} className="peer sr-only" />
-          <span aria-hidden="true" className="relative h-6 w-11 rounded-full bg-gray-300 transition-colors peer-checked:bg-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary dark:bg-gray-700">
-            <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
-          </span>
+          <span aria-hidden="true" className="relative h-6 w-11 rounded-full bg-gray-300 transition-colors peer-checked:bg-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5 dark:bg-gray-700" />
         </span>
       </label>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -67,7 +67,7 @@ export function StudentEventsPage() {
                 <h2 className="text-lg font-semibold">{event.name}</h2>
                 <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${status.style}`}>{t(status.label)}</span>
               </div>
-              <p className="mt-2 flex-1 text-sm text-fg-muted">{event.description}</p>
+              <p className="mt-2 line-clamp-3 whitespace-pre-line text-sm leading-6 text-fg-muted">{event.description}</p>
               <dl className="mt-4 grid grid-cols-2 gap-2 text-xs text-fg-subtle">
                 <div><dt className="flex items-center gap-1 font-semibold"><CalendarDays className="h-3.5 w-3.5" aria-hidden />{t('studentEvents.starts')}</dt><dd>{formatDate(event.startDate)}</dd></div>
                 <div><dt className="flex items-center gap-1 font-semibold"><CalendarClock className="h-3.5 w-3.5" aria-hidden />{t('studentEvents.ends')}</dt><dd>{formatDate(event.endDate)}</dd></div>

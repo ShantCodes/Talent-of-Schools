@@ -43,13 +43,13 @@ public class EventParticipantService(
 
         var offlineAllowedExtensions = new[]
         {
-            $".{MediaFormatNames.Mp3}", $".{MediaFormatNames.Mp4}",
-            $".{MediaFormatNames.Jpg}", $".{MediaFormatNames.Jpeg}", $".{MediaFormatNames.Png}"
+            $".{MediaFormatNames.Mp3}", $".{MediaFormatNames.Jpg}",
+            $".{MediaFormatNames.Jpeg}", $".{MediaFormatNames.Png}"
         };
         if (!existingEvent.IsOnline && request.FileStream != null &&
             !offlineAllowedExtensions.Contains(submittedExtension, StringComparer.OrdinalIgnoreCase))
         {
-            throw new AppException("Offline submissions support only MP3, MP4, JPG, JPEG, and PNG files.", 400);
+            throw new AppException("Offline submissions support only MP3, JPG, JPEG, and PNG files.", 400);
         }
 
         // if (user.BirthDate < existingEvent.MinBirthDate || user.BirthDate > existingEvent.MaxBirthDate)

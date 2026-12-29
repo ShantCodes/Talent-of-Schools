@@ -13,7 +13,8 @@ public record EventViewModel(
     string? Title,
     string? Author,
     decimal? AverageScore,
-    int? Rank
+    int? Rank,
+    bool IsOnline = false
 );
 
     public record EventParticipantScore(

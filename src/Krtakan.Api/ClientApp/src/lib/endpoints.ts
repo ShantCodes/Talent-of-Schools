@@ -14,6 +14,7 @@ export type EventItem = {
   author: string | null;
   averageScore: number | null;
   rank: number | null;
+  isOnline: boolean;
 }
 export type EventInput = Omit<EventItem, 'id'>
 

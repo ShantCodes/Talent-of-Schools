@@ -32,6 +32,8 @@ export type Participant = {
 }
 
 export type ParticipantResult = {
+  eventParticipantId: number;
+  rank: number;
   title: string;
   author: string;
   userName: string;
@@ -85,6 +87,7 @@ export const participantsApi = {
     api(`/api/EventParticipant/${id}`, json('PUT', { title, author, documentId })),
   remove: (id: number) => api(`/api/EventParticipant/${id}`, { method: 'DELETE' }),
   results: (eventId: number) => api<ParticipantResult[]>(`/results/${eventId}`),
+  myResults: (eventId: number) => api<ParticipantResult[]>(`/api/EventParticipant/event/${eventId}/my-results`),
   adminSignupUser: (userId: number, input: FormData) =>
     api(`/adminsignupuser?userId=${userId}`, {
       method: 'POST',

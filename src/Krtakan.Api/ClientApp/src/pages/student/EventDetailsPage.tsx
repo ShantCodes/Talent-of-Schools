@@ -235,10 +235,13 @@ export function EventDetailsPage() {
             <span>{formatDate(event.startDate)} – {formatDate(event.endDate)}</span>
           </div>
           <h1 className="text-2xl font-bold text-fg sm:text-3xl">{event.name}</h1>
-          <div className={`mt-6 break-words text-sm leading-7 text-fg-muted whitespace-pre-wrap ${descriptionExpanded ? '' : 'line-clamp-10'}`}>
+          <div
+            className="mt-6 break-words whitespace-pre-wrap text-sm leading-7 text-fg-muted"
+            style={descriptionExpanded ? undefined : { maxHeight: '17.5rem', overflow: 'hidden' }}
+          >
             {event.description || t('eventDetails.noDescription')}
           </div>
-          {(event.description?.length ?? 0) > 600 && (
+          {Boolean(event.description) && (
             <button
               type="button"
               onClick={() => setDescriptionExpanded(value => !value)}

@@ -32,6 +32,16 @@ export type Participant = {
 }
 
 export type ParticipantResult = {
+  title: string;
+  author: string;
+  userName: string;
+  userLastName: string;
+  school: string | null;
+  profilePictureId: number | null;
+  averageScore: number;
+}
+
+export type MyParticipantResult = {
   eventParticipantId: number;
   rank: number | null;
   title: string;
@@ -42,11 +52,6 @@ export type ParticipantResult = {
   profilePictureId: number | null;
   averageScore: number | null;
 }
-
-export type MyParticipantResult = Omit<ParticipantResult, 'rank' | 'averageScore'> & {
-  rank: number | null;
-  averageScore: number | null;
-};
 
 const paged = (pageNumber: number, pageSize: number) => `pageNumber=${pageNumber}&pageSize=${pageSize}`
 

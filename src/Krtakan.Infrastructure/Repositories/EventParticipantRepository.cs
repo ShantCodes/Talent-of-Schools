@@ -20,6 +20,18 @@ public class EventParticipantRepository(AppDbContext context) : EfRepository<Eve
         return await Set.FirstOrDefaultAsync(p => p.UserId == userId && p.EventId == eventId, cancellationToken);
     }
 
+    public async Task<List<EventParticipant>> GetMyParticipantsByEventIdAsync(
+        int userId,
+        int eventId,
+        CancellationToken cancellationToken = default)
+    {
+        return await Set.AsNoTracking()
+            .Where(p => p.UserId == userId && p.EventId == eventId)
+            .Include(p => p.User)
+            .OrderBy(p => p.Id)
+            .ToListAsync(cancellationToken);
+    }
+
 
 
     public async Task<PagedResult<EventParticipant>> GetParticipantsWithUserDetailsAsync(

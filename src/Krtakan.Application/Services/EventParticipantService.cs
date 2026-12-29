@@ -155,7 +155,7 @@ public class EventParticipantService(
             return Array.Empty<ParticipantResultViewModel>();
 
         var scores = await scoringRepository.GetScoresByEventIdAsync(eventId);
-        var averages = (scores ?? Enumerable.Empty<Scoring>())
+        var averages = (scores?.AsEnumerable() ?? Enumerable.Empty<Scoring>())
             .GroupBy(s => s.EventParticipantId)
             .Select(g => new { EventParticipantId = g.Key, AverageScore = g.Average(s => s.Score) })
             .OrderByDescending(r => r.AverageScore)

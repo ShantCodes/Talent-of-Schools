@@ -33,7 +33,15 @@ public sealed class FfmpegVideoCompressionService : IVideoCompressionService
 
             using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Unable to start FFmpeg.");
             var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
-            await process.WaitForExitAsync(cancellationToken);
+            try
+            {
+                await process.WaitForExitAsync(cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                if (!process.HasExited) process.Kill(entireProcessTree: true);
+                throw;
+            }
             var error = await errorTask;
             if (process.ExitCode != 0 || !File.Exists(outputPath) || new FileInfo(outputPath).Length == 0)
                 throw new InvalidOperationException($"Video compression failed. Ensure FFmpeg with H.264 support is installed. {error}");

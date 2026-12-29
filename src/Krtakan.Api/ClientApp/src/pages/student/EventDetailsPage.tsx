@@ -74,7 +74,19 @@ export function EventDetailsPage() {
 
   async function copyEventUrl() {
     try {
-      await navigator.clipboard.writeText(eventUrl);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(eventUrl);
+      } else {
+        const input = document.createElement('textarea');
+        input.value = eventUrl;
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        const copied = document.execCommand('copy');
+        input.remove();
+        if (!copied) throw new Error('Clipboard copy failed.');
+      }
       setShareError('');
       setShareNotice(t('eventDetails.linkCopied'));
     } catch {
@@ -168,7 +180,7 @@ export function EventDetailsPage() {
                 ? <img src={profilePicture} alt="Your profile" className="h-full w-full object-cover" onError={() => setPictureFailed(true)} />
                 : <div className="flex h-full w-full items-center justify-center text-primary"><ImageIcon className="h-8 w-8" /></div>}
             </div>
-            {!profilePicture && <p className="mt-2 text-xs font-semibold text-danger">{t('eventDetails.pictureMissing')}</p>}
+            {(!profilePicture || pictureFailed) && <p className="mt-2 text-xs font-semibold text-danger">{t('eventDetails.pictureMissing')}</p>}
             <p className="mt-2 text-center font-semibold text-fg">{user?.fullName || 'Your profile'}</p>
           </div>
           <dl className="divide-y divide-line">

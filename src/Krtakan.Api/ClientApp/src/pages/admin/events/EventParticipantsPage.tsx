@@ -84,9 +84,11 @@ export function EventParticipantsPage() {
             </td>
             <td className={cell}>
               {participant.documentId
-                ? event?.isOnline
-                  ? <VideoSubmissionPlayer mediaId={participant.documentId} />
-                  : <ImagePreview mediaId={participant.documentId} />
+                ? !event
+                  ? <span className="text-fg-subtle">Loading preview…</span>
+                  : event.isOnline
+                    ? <VideoSubmissionPlayer mediaId={participant.documentId} />
+                    : <ImagePreview mediaId={participant.documentId} />
                 : <span className="text-fg-subtle">—</span>}
             </td>
             <td className={`${cell} text-end`}>

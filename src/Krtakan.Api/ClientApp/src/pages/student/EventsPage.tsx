@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Cake, CalendarClock, CalendarDays, LoaderCircle, Lock, Send, Upload, X, Trophy, Star, FileText, UserRound } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { eventsApi, participantsApi } from '../../lib/endpoints';
@@ -16,7 +17,7 @@ function eventStatus(event: EventItem): { label: MessageKey; ended: boolean; sty
   return { label: 'studentEvents.status.ended', ended: true, style: 'bg-surface-muted text-fg-muted' };
 }
 
-function isBirthDateEligible(event: EventItem, birthDate?: string | null): boolean {
+export function isBirthDateEligible(event: EventItem, birthDate?: string | null): boolean {
   if (!birthDate) return false;
 
   const birth = new Date(birthDate);
@@ -58,7 +59,7 @@ export function StudentEventsPage() {
           return (
             <article key={event.id} className="flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-sm">
               <div className="flex items-start justify-between gap-3">
-                <h2 className="text-lg font-semibold">{event.name}</h2>
+                <h2 className="text-lg font-semibold"><Link to={`/events/${event.id}`} className="hover:text-primary hover:underline">{event.name}</Link></h2>
                 <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${status.style}`}>{t(status.label)}</span>
               </div>
               <p className="mt-2 flex-1 text-sm text-fg-muted">{event.description}</p>
@@ -167,7 +168,7 @@ export function StudentEventsPage() {
   );
 }
 
-function SignUpModal({ event, onClose, onDone }: { event: EventItem; onClose: () => void; onDone: () => void }) {
+export function SignUpModal({ event, onClose, onDone }: { event: EventItem; onClose: () => void; onDone: () => void }) {
   const { t } = useI18n();
   const { user } = useAuth();
   const [title, setTitle] = useState('');

@@ -27,10 +27,13 @@ public class EventParticipantService(
         var existingEvent = await eventService.GetEventAsync(request.EventId);
         var user = await authService.GetCurrentUserAsync(userId);
 
-        if (existingEvent.IsOnline &&
-            (request.FileStream == null || !string.Equals(Path.GetExtension(request.FileName), ".mp4", StringComparison.OrdinalIgnoreCase)))
+        var submittedExtension = Path.GetExtension(request.FileName);
+        var isSupportedOnlineVideo = string.Equals(submittedExtension, ".mp4", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(submittedExtension, ".webm", StringComparison.OrdinalIgnoreCase);
+
+        if (existingEvent.IsOnline && (request.FileStream == null || !isSupportedOnlineVideo))
         {
-            throw new AppException("Online competitions require an MP4 video submission.", 400);
+            throw new AppException("Online competitions require a supported MP4 video submission.", 400);
         }
 
         if (existingEvent.IsOnline && string.IsNullOrWhiteSpace(request.FileName))

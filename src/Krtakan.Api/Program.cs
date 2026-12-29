@@ -12,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseKestrelHttpsConfiguration();
 
 builder.Services.AddControllers();
+builder.Services.AddMemoryCache();
 builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = long.MaxValue);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = null);
 builder.Services.AddEndpointsApiExplorer();
@@ -52,21 +53,7 @@ builder.Services.AddCors(options =>
 var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 if (string.IsNullOrWhiteSpace(jwt.Secret) || jwt.Secret.Length < 32)
     throw new InvalidOperationException("Jwt:Secret must contain at least 32 characters.");
-builder.Services.AddAuthentication().AddJwtBearer(options =>
-{
-    // HTML5 video elements cannot attach Authorization headers. Accept a bearer token
-    // in the query string only for the range-enabled media streaming endpoint.
-    options.Events = new Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerEvents
-    {
-        OnMessageReceived = context =>
-        {
-            if (context.HttpContext.Request.Path.StartsWithSegments("/api/media/stream") &&
-                context.Request.Query.TryGetValue("access_token", out var token))
-                context.Token = token;
-            return Task.CompletedTask;
-        }
-    };
-    options.TokenValidationParameters = new TokenValidationParameters
+builder.Services.AddAuthentication().AddJwtBearer(options => options.TokenValidationParameters = new TokenValidationParameters
 {
     ValidateIssuer = true,
     ValidIssuer = jwt.Issuer,
@@ -76,7 +63,6 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
     ValidateIssuerSigningKey = true,
     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Secret)),
     ClockSkew = TimeSpan.Zero
-    };
 });
 
 var app = builder.Build();

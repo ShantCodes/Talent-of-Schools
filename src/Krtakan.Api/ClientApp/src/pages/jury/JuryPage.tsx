@@ -2,8 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CircleCheck, LoaderCircle, Star, Trophy, Printer, Filter, X } from 'lucide-react';
 import { eventsApi, participantsApi, schoolsApi, scoringApi } from '../../lib/endpoints';
 import type { EventItem, Participant } from '../../lib/endpoints';
-import { apiUrl, downloadMedia } from '../../lib/api';
-import { authStore } from '../../features/auth/authStore';
+import { api, apiUrl, downloadMedia } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { Alert, Button, PageHeader, Pagination, Table, cell, errorText, selectClass, usePaged } from '../../components/ui';
@@ -379,7 +378,7 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
               <td className={cell}>
                 {participant.documentId
                   ? isOnline
-                    ? <video className="w-64 max-w-full rounded-lg bg-black" controls preload="metadata" playsInline referrerPolicy="no-referrer" src={apiUrl(`/api/media/stream/${participant.documentId}?access_token=${encodeURIComponent(authStore.getToken() ?? '')}`)} />
+                    ? <VideoSubmissionPlayer mediaId={participant.documentId} />
                     : <ImagePreview mediaId={participant.documentId} />
                   : <span className="text-fg-subtle">—</span>}
               </td>
@@ -543,4 +542,23 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
       </div>
     </>
   );
+}
+
+function VideoSubmissionPlayer({ mediaId }: { mediaId: number }) {
+  const [source, setSource] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    api<{ token: string }>(`/api/media/stream-token/${mediaId}`, { method: 'POST' })
+      .then(({ token }) => {
+        if (active) setSource(apiUrl(`/api/media/stream/${mediaId}?token=${encodeURIComponent(token)}`));
+      })
+      .catch(e => { if (active) setError(errorText(e)); });
+    return () => { active = false; };
+  }, [mediaId]);
+
+  if (error) return <span className="text-sm text-danger">{error}</span>;
+  if (!source) return <span className="text-sm text-fg-subtle">Preparing video…</span>;
+  return <video className="w-64 max-w-full rounded-lg bg-black" controls preload="metadata" playsInline src={source} />;
 }

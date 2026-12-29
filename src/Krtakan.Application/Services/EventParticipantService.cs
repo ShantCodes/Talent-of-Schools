@@ -41,7 +41,11 @@ public class EventParticipantService(
         if (existingEvent.IsOnline && string.IsNullOrWhiteSpace(request.FileName))
             throw new AppException("A video submission is required for this online competition.", 400);
 
-        var offlineAllowedExtensions = new[] { ".mp3", ".mp4", ".jpg", ".jpeg", ".png" };
+        var offlineAllowedExtensions = new[]
+        {
+            $".{MediaFormatNames.Mp3}", $".{MediaFormatNames.Mp4}",
+            $".{MediaFormatNames.Jpg}", $".{MediaFormatNames.Jpeg}", $".{MediaFormatNames.Png}"
+        };
         if (!existingEvent.IsOnline && request.FileStream != null &&
             !offlineAllowedExtensions.Contains(submittedExtension, StringComparer.OrdinalIgnoreCase))
         {

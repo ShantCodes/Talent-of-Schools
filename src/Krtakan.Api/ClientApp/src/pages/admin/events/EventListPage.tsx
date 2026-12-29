@@ -82,7 +82,7 @@ export function EventListPage() {
                   <div className="font-medium whitespace-normal min-w-[120px]">
                     {event.name}
                   </div>
-                  <div className="text-xs text-fg-subtle">
+                  <div className="line-clamp-3 whitespace-pre-line text-xs leading-5 text-fg-subtle">
                     {event.description}
                   </div>
                 </div>

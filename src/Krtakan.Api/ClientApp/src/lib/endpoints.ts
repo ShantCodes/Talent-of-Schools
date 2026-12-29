@@ -109,6 +109,8 @@ export const participantsApi = {
 export const scoringApi = {
   score: (input: { eventParticipantId: number; jurorId: number; eventId: number; score: number }) =>
     api('/api/Scoring', json('POST', { ...input, performanceId: null })),
+  update: (participantId: number, eventId: number, score: number) =>
+    api(`/api/Scoring/${eventId}/${participantId}`, json('PUT', { score })),
 }
 
 export type UserFilter = 'all' | 'pending' | 'approved'

@@ -21,6 +21,10 @@ public interface IEventParticipantService
         CancellationToken cancellationToken = default);
     Task<bool> DeleteEventParticipantAsync(int id, System.Threading.CancellationToken cancellationToken = default);
     Task<bool> UpdateEventParticipantAsync(int id, UpdateEventParticipantRequest request, int currentUserId, System.Threading.CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ParticipantResultViewModel>> GetMyParticipantResultsAsync(
+        int eventId,
+        int userId,
+        CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ParticipantResultViewModel>> GetParticipantResultsAsync(
     int eventId,
     CancellationToken cancellationToken = default);

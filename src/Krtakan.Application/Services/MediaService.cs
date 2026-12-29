@@ -8,6 +8,7 @@ using Krtakan.Domain.Interfaces;
 using Microsoft.Extensions.Options;
 using System.IO;
 using SkiaSharp;
+using System.Diagnostics;
 
 namespace Krtakan.Application.Services;
 
@@ -50,12 +51,20 @@ public class MediaService(
         var uploadFileName = fileName;
 
         MemoryStream? compressedStream = null;
+        string? compressedVideoPath = null;
+        FileStream? compressedVideoStream = null;
 
         try
         {
             var imageExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
 
-            if (imageExtensions.Contains(extension))
+            if (extension == ".mp4")
+            {
+                compressedVideoPath = await CompressVideoAsync(content, cancellationToken);
+                compressedVideoStream = new FileStream(compressedVideoPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                uploadContent = compressedVideoStream;
+            }
+            else if (imageExtensions.Contains(extension))
             {
                 compressedStream = await CompressImageAsync(
                     content,
@@ -89,6 +98,8 @@ public class MediaService(
         finally
         {
             compressedStream?.Dispose();
+            compressedVideoStream?.Dispose();
+            if (compressedVideoPath != null && File.Exists(compressedVideoPath)) File.Delete(compressedVideoPath);
         }
     }
 
@@ -113,6 +124,51 @@ public class MediaService(
             throw new AppException($"File not found at {physicalPath}", 404);
 
         return File.OpenRead(physicalPath);
+    }
+
+    // Requires FFmpeg to be installed on the application host and available on PATH.
+    // H.264/AAC in an MP4 container keeps browser playback broadly compatible.
+    private static async Task<string> CompressVideoAsync(Stream content, CancellationToken cancellationToken)
+    {
+        var inputPath = Path.Combine(Path.GetTempPath(), $"krtakan-{Guid.NewGuid():N}-input.mp4");
+        var outputPath = Path.Combine(Path.GetTempPath(), $"krtakan-{Guid.NewGuid():N}-compressed.mp4");
+        try
+        {
+            await using (var input = File.Create(inputPath))
+            {
+                if (content.CanSeek) content.Position = 0;
+                await content.CopyToAsync(input, cancellationToken);
+            }
+
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = "ffmpeg",
+                UseShellExecute = false,
+                RedirectStandardError = true,
+                RedirectStandardOutput = true,
+                CreateNoWindow = true
+            };
+            foreach (var argument in new[] { "-y", "-i", inputPath, "-map", "0:v:0", "-map", "0:a?", "-c:v", "libx264", "-preset", "medium", "-crf", "28", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", outputPath })
+                startInfo.ArgumentList.Add(argument);
+
+            using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Unable to start FFmpeg.");
+            var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
+            await process.WaitForExitAsync(cancellationToken);
+            var error = await errorTask;
+            if (process.ExitCode != 0 || !File.Exists(outputPath) || new FileInfo(outputPath).Length == 0)
+                throw new InvalidOperationException($"Video compression failed. Ensure FFmpeg with H.264 support is installed. {error}");
+
+            return outputPath;
+        }
+        catch
+        {
+            if (File.Exists(outputPath)) File.Delete(outputPath);
+            throw;
+        }
+        finally
+        {
+            if (File.Exists(inputPath)) File.Delete(inputPath);
+        }
     }
 
     private async Task<MemoryStream> CompressImageAsync(

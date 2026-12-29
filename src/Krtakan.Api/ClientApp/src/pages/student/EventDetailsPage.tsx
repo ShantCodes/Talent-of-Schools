@@ -187,7 +187,7 @@ export function EventDetailsPage() {
             </div>
           )}
           <Link to="/account" className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line-strong px-3 py-2 text-sm font-medium text-fg hover:bg-surface-muted">
-            Complete profile <ExternalLink className="h-3.5 w-3.5" />
+            {t('eventDetails.completeProfile')} <ExternalLink className="h-3.5 w-3.5" />
           </Link>
 
           {hasRole('Student') && (

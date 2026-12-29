@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { CircleCheck, LoaderCircle, Star, Trophy, Printer, Filter, X } from 'lucide-react';
 import { eventsApi, participantsApi, schoolsApi, scoringApi } from '../../lib/endpoints';
 import type { EventItem, Participant } from '../../lib/endpoints';
-import { downloadMedia } from '../../lib/api';
+import { apiUrl, downloadMedia } from '../../lib/api';
+import { authStore } from '../../features/auth/authStore';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { Alert, Button, PageHeader, Pagination, Table, cell, errorText, selectClass, usePaged } from '../../components/ui';
@@ -39,13 +40,13 @@ export function JuryPage() {
           {events.map(event => <option key={event.id} value={event.id}>{event.name}</option>)}
         </select>
       </label>
-      {eventId && <ParticipantScores key={eventId} eventId={eventId} />}
+      {eventId && <ParticipantScores key={eventId} eventId={eventId} isOnline={events.find(event => event.id === eventId)?.isOnline ?? false} />}
     </main>
   );
 }
 
 
-function ParticipantScores({ eventId }: { eventId: number }) {
+function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: boolean }) {
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [schools, setSchools] = useState<School[]>([]);
   const [loadingSchools, setLoadingSchools] = useState(false);
@@ -377,7 +378,9 @@ function ParticipantScores({ eventId }: { eventId: number }) {
               <td className={cell}>{participant.school ?? '—'}</td>
               <td className={cell}>
                 {participant.documentId
-                  ? <ImagePreview mediaId={participant.documentId} />
+                  ? isOnline
+                    ? <video className="w-64 max-w-full rounded-lg bg-black" controls preload="metadata" playsInline referrerPolicy="no-referrer" src={apiUrl(`/api/media/stream/${participant.documentId}?access_token=${encodeURIComponent(authStore.getToken() ?? '')}`)} />
+                    : <ImagePreview mediaId={participant.documentId} />
                   : <span className="text-fg-subtle">—</span>}
               </td>
               <td className={cell}>

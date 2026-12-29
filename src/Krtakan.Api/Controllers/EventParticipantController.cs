@@ -41,7 +41,7 @@ public class EventParticipantController(
 
     [HttpPost("signup")]
     [Authorize(Roles = "Student")]
-    public async Task<IActionResult> Create(EventsViewModels.SignUpFormViewModel request)
+    public async Task<IActionResult> Create([FromForm] EventsViewModels.SignUpFormViewModel request)
     {
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var createRequest = new CreateEventParticipantRequest(
@@ -97,7 +97,7 @@ public class EventParticipantController(
 
     [HttpPost("/adminsignupuser")]
     [Authorize(Roles = RoleNames.Admin)]
-    public async Task<IActionResult> AdminCreateEventParticipant(int userId, EventsViewModels.SignUpFormViewModel request)
+    public async Task<IActionResult> AdminCreateEventParticipant(int userId, [FromForm] EventsViewModels.SignUpFormViewModel request)
     {
         var createRequest = new CreateEventParticipantRequest(
             request.Title,

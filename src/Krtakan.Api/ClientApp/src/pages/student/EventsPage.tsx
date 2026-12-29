@@ -174,12 +174,17 @@ function SignUpModal({ event, onClose, onDone }: { event: EventItem; onClose: ()
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    setBusy(true); setError('');
+    if (event.isOnline && (!file || !file.name.toLowerCase().endsWith('.mp4'))) {
+      setError('Online competitions require an MP4 video.');
+      return;
+    }
+    setBusy(true); setError(''); setUploadProgress(0);
     try {
-      await participantsApi.signUp(event.id, title.trim(), author.trim(), file);
+      await participantsApi.signUp(event.id, title.trim(), author.trim(), file, setUploadProgress);
       onDone();
     } catch (err) {
       setError(`${errorText(err)} ${t('studentEvents.alreadyHint')}`);
@@ -194,9 +199,14 @@ function SignUpModal({ event, onClose, onDone }: { event: EventItem; onClose: ()
         <Alert message={error} />
         <Field label={t('studentEvents.workTitle')}><input value={title} onChange={e => setTitle(e.target.value)} required maxLength={255} /></Field>
         <Field label={t('common.author')}><input value={author} onChange={e => setAuthor(e.target.value)} required maxLength={100} /></Field>
-        <Field label={t('studentEvents.file')}>
-          <input type="file" onChange={e => setFile(e.target.files?.[0] ?? null)} className="!p-1.5 text-sm" />
+        <Field label={event.isOnline ? 'Competition video (MP4)' : t('studentEvents.file')}>
+          <input type="file" accept={event.isOnline ? 'video/mp4,.mp4' : undefined} required={event.isOnline} onChange={e => setFile(e.target.files?.[0] ?? null)} className="!p-1.5 text-sm" />
+          {event.isOnline && <p className="mt-1 text-xs text-fg-muted">Upload an MP4 video. The server will optimize its size after upload.</p>}
         </Field>
+        {busy && <div className="space-y-1" aria-live="polite">
+          <div className="flex justify-between text-xs text-fg-muted"><span>Uploading video…</span><span>{uploadProgress}%</span></div>
+          <div className="h-2 overflow-hidden rounded-full bg-surface-muted"><div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${uploadProgress}%` }} /></div>
+        </div>}
         <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="secondary" icon={X} onClick={onClose}>{t('common.cancel')}</Button>
           <Button disabled={busy} icon={busy ? LoaderCircle : Upload}>{busy ? t('studentEvents.submitting') : t('studentEvents.submit')}</Button>

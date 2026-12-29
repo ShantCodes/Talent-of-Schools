@@ -47,8 +47,8 @@ public class MediaController(IMediaService mediaService, IMemoryCache cache) : C
             return NotFound();
 
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-        cache.Set($"video-stream:{token}", id, TimeSpan.FromMinutes(5));
-        return Ok(new { token, expiresInSeconds = 300 });
+        cache.Set($"video-stream:{token}", id, TimeSpan.FromMinutes(60));
+        return Ok(new { token, expiresInSeconds = 3600 });
     }
 
     [HttpGet("stream/{id:int}")]

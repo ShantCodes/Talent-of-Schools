@@ -43,6 +43,7 @@ export type ParticipantResult = {
 
 export type MyParticipantResult = {
   eventParticipantId: number;
+  documentId: number | null;
   rank: number | null;
   title: string;
   author: string;

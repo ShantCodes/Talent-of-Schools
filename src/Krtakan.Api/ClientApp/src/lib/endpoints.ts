@@ -12,8 +12,8 @@ export type EventItem = {
   maxBirthDate: string | null;
   title: string | null;
   author: string | null;
-  averageScore: number | null;
-  rank: number | null;
+  averageScore: number;
+  rank: number;
   isOnline: boolean;
 }
 export type EventInput = Pick<EventItem, 'name' | 'description' | 'startDate' | 'endDate' | 'minBirthDate' | 'maxBirthDate' | 'isOnline'>
@@ -42,6 +42,11 @@ export type ParticipantResult = {
   profilePictureId: number | null;
   averageScore: number | null;
 }
+
+export type MyParticipantResult = Omit<ParticipantResult, 'rank' | 'averageScore'> & {
+  rank: number | null;
+  averageScore: number | null;
+};
 
 const paged = (pageNumber: number, pageSize: number) => `pageNumber=${pageNumber}&pageSize=${pageSize}`
 
@@ -87,7 +92,7 @@ export const participantsApi = {
     api(`/api/EventParticipant/${id}`, json('PUT', { title, author, documentId })),
   remove: (id: number) => api(`/api/EventParticipant/${id}`, { method: 'DELETE' }),
   results: (eventId: number) => api<ParticipantResult[]>(`/results/${eventId}`),
-  myResults: (eventId: number) => api<ParticipantResult[]>(`/api/EventParticipant/event/${eventId}/my-results`),
+  myResults: (eventId: number) => api<MyParticipantResult[]>(`/api/EventParticipant/event/${eventId}/my-results`),
   adminSignupUser: (userId: number, input: FormData) =>
     api(`/adminsignupuser?userId=${userId}`, {
       method: 'POST',

@@ -71,7 +71,7 @@ export function EventDetailsPage() {
 
   useEffect(() => {
     let active = true;
-    if (!event?.id || !hasRole('Student')) {
+    if (!event?.id || !isStudent) {
       setMyResults([]);
       return () => { active = false; };
     }
@@ -82,12 +82,13 @@ export function EventDetailsPage() {
       .catch(err => { if (active) setResultsError(errorText(err)); })
       .finally(() => { if (active) setResultsLoading(false); });
     return () => { active = false; };
-  }, [event?.id, hasRole, resultsRefresh]);
+  }, [event?.id, isStudent, resultsRefresh]);
 
   const eventUrl = typeof window !== 'undefined' ? window.location.href : '';
   const statusEnded = event ? Date.now() > new Date(event.endDate).getTime() : false;
   const eligible = event ? isBirthDateEligible(event, user?.birthDate) : false;
-  const canSignUp = hasRole('Student') && !statusEnded && eligible;
+  const isStudent = hasRole('Student');
+  const canSignUp = isStudent && !statusEnded && eligible;
 
   async function copyEventUrl() {
     try {
@@ -198,11 +199,11 @@ export function EventDetailsPage() {
                     <div className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3">
                       <div>
                         <p className="text-xs text-fg-muted">{t('participants.col.average')}</p>
-                        <p className="mt-1 text-lg font-bold">{result.averageScore.toFixed(2)} / 5</p>
+                        <p className="mt-1 text-lg font-bold">{result.averageScore === null ? t('participants.results') : `${result.averageScore.toFixed(2)} / 5`}</p>
                       </div>
                       <div>
                         <p className="text-xs text-fg-muted">{t('participants.col.rank')}</p>
-                        <p className="mt-1 text-lg font-bold">#{result.rank}</p>
+                        <p className="mt-1 text-lg font-bold">{result.rank === null ? '—' : `#${result.rank}`}</p>
                       </div>
                     </div>
                   </div>

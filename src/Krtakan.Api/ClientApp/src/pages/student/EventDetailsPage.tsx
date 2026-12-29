@@ -7,7 +7,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { eventsApi, findById, participantsApi, usersApi } from '../../lib/endpoints';
-import type { EventItem, ParticipantResult } from '../../lib/endpoints';
+import type { EventItem, MyParticipantResult } from '../../lib/endpoints';
 import {
   Alert, Button, Modal, errorText, formatDate, useLoaded
 } from '../../components/ui';
@@ -44,7 +44,7 @@ export function EventDetailsPage() {
   const [qrError, setQrError] = useState('');
   const [profilePicture, setProfilePicture] = useState<string | null>(null);
   const [pictureFailed, setPictureFailed] = useState(false);
-  const [myResults, setMyResults] = useState<ParticipantResult[]>([]);
+  const [myResults, setMyResults] = useState<MyParticipantResult[]>([]);
   const [resultsLoading, setResultsLoading] = useState(false);
   const [resultsError, setResultsError] = useState('');
   const [resultsRefresh, setResultsRefresh] = useState(0);

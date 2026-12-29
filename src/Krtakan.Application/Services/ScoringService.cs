@@ -17,6 +17,25 @@ public class ScoringService : IScoringService
         _unitOfWork = unitOfWork;
     }
 
+    public async Task<ScoringResponse?> UpdateScoringAsync(int eventParticipantId, int jurorId, int eventId, decimal score)
+    {
+        if (score < 1 || score > 5)
+            throw new ArgumentException("Score must be between 1 and 5.");
+
+        var matches = await _repository.ListAsync(
+            s => s.EventParticipantId == eventParticipantId && s.JurorId == jurorId && s.EventId == eventId,
+            1, 1);
+        var scoring = matches.Items.FirstOrDefault();
+        if (scoring == null) return null;
+
+        scoring.Score = score;
+        _repository.Update(scoring);
+        await _unitOfWork.SaveChangesAsync();
+
+        return new ScoringResponse(scoring.Id, scoring.EventParticipantId, scoring.JurorId,
+            scoring.EventId, scoring.Score, scoring.PerformanceId);
+    }
+
     public async Task<ScoringResponse> CreateScoringAsync(CreateScoringRequest request)
     {
         if (!request.IsValid)

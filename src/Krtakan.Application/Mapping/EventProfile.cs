@@ -22,7 +22,8 @@ public class EventProfile : Profile
         null,
         null,
         null,
-        null
+        null,
+        src.IsOnline
     ));
         CreateMap<PagedResult<Event>, PagedResult<EventViewModel>>()
             .ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.Items));

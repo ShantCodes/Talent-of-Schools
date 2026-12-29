@@ -38,7 +38,6 @@ export function EventDetailsPage() {
     [eventId]
   );
   const [joining, setJoining] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [shareNotice, setShareNotice] = useState('');
   const [shareError, setShareError] = useState('');
   const [qrOpen, setQrOpen] = useState(false);
@@ -69,8 +68,7 @@ export function EventDetailsPage() {
   const eventUrl = typeof window !== 'undefined' ? window.location.href : '';
   const statusEnded = event ? Date.now() > new Date(event.endDate).getTime() : false;
   const eligible = event ? isBirthDateEligible(event, user?.birthDate) : false;
-  const alreadyJoined = submitted || (event?.title !== null && event?.title !== undefined);
-  const canSignUp = hasRole('Student') && !statusEnded && eligible && !alreadyJoined;
+  const canSignUp = hasRole('Student') && !statusEnded && eligible;
 
   async function copyEventUrl() {
     try {
@@ -204,9 +202,7 @@ export function EventDetailsPage() {
 
           {hasRole('Student') && (
             <div className="mt-5 border-t border-line pt-5">
-              {alreadyJoined ? (
-                <p className="mb-3 rounded-lg bg-success-soft p-3 text-sm font-medium text-success">{t('eventDetails.alreadyRegistered')}</p>
-              ) : statusEnded ? (
+              {statusEnded ? (
                 <p className="mb-3 text-sm text-fg-muted">{t('eventDetails.registrationClosed')}</p>
               ) : !eligible ? (
                 <p className="mb-3 text-sm text-danger">{t('eventDetails.ageIneligible')}</p>
@@ -224,7 +220,7 @@ export function EventDetailsPage() {
         <SignUpModal
           event={event}
           onClose={() => setJoining(false)}
-          onDone={() => { setJoining(false); setSubmitted(true); }}
+          onDone={() => setJoining(false)}
         />
       )}
       {qrOpen && (

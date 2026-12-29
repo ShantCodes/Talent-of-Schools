@@ -9,7 +9,6 @@ import { Alert, BackLink, Button, PageHeader, Pagination, Table, cell, errorText
 import { UserAvatar } from '../../../components/Avatar';
 import { useAuth } from '../../../context/AuthContext';
 import { ImagePreview } from '../../../components/ImagePreview';
-import { useEffect } from 'react';
 
 export function EventParticipantsPage() {
   const { t } = useI18n();

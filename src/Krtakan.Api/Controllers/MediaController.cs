@@ -25,19 +25,6 @@ public class MediaController(IMediaService mediaService, IMemoryCache cache) : C
         return File(stream, "application/octet-stream", $"media_{id}");
     }
 
-    [HttpGet("stream/{id:int}")]
-    [Authorize(Roles = "Admin,Juror")]
-    public async Task<IActionResult> Stream(int id, CancellationToken cancellationToken)
-    {
-        var media = await mediaService.GetMediaByIdAsync(id, cancellationToken);
-        if (media == null) return NotFound();
-
-        var extension = Path.GetExtension(media.RelativePath).ToLowerInvariant();
-        var contentType = extension == ".mp4" ? "video/mp4" : "application/octet-stream";
-        var stream = await mediaService.GetFileStreamAsync(id, cancellationToken);
-        return File(stream, contentType, enableRangeProcessing: true);
-    }
-
     [HttpPost("stream-token/{id:int}")]
     [Authorize(Roles = "Admin,Juror")]
     public async Task<IActionResult> CreateStreamToken(int id, CancellationToken cancellationToken)

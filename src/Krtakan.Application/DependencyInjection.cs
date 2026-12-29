@@ -9,6 +9,7 @@ public static class DependencyInjection
     {
         services.AddAutoMapper(typeof(DependencyInjection));
         services.AddScoped<IMediaService, MediaService>();
+        services.AddScoped<IVideoCompressionService, FfmpegVideoCompressionService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IRoleService, RoleService>();

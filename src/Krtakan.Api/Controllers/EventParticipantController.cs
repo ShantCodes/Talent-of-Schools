@@ -83,6 +83,15 @@ public class EventParticipantController(
         return Ok();
     }
 
+    [HttpGet("event/{eventId}/my-results")]
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> GetMyResults(int eventId)
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var result = await eventParticipantService.GetMyParticipantResultsAsync(eventId, userId);
+        return Ok(result);
+    }
+
     [HttpGet("/results/{eventId}")]
     [Authorize(Roles = "Admin,Juror")]
     public async Task<IActionResult> GetResults(int eventId)

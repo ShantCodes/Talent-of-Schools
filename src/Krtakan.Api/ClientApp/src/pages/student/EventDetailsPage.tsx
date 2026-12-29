@@ -14,12 +14,13 @@ import {
 import { SignUpModal, isBirthDateEligible } from './EventsPage';
 
 function ProfileValue({ label, value }: { label: string; value?: string | number | null }) {
+  const { t } = useI18n();
   const missing = value === null || value === undefined || String(value).trim() === '';
   return (
     <div className="flex items-start justify-between gap-3 border-b border-line py-2 last:border-0">
       <dt className="text-sm text-fg-muted">{label}</dt>
       {missing
-        ? <dd className="text-end text-xs font-semibold text-danger">Missing — complete your profile</dd>
+        ? <dd className="text-end text-xs font-semibold text-danger">{t('eventDetails.missing')}</dd>
         : <dd className="break-all text-end text-sm font-medium text-fg">{value}</dd>}
     </div>
   );
@@ -75,10 +76,10 @@ export function EventDetailsPage() {
     try {
       await navigator.clipboard.writeText(eventUrl);
       setShareError('');
-      setShareNotice('Event link copied to clipboard.');
+      setShareNotice(t('eventDetails.linkCopied'));
     } catch {
       setShareNotice('');
-      setShareError('Could not access the clipboard. Please copy the page URL from your browser.');
+      setShareError(t('eventDetails.clipboardFailed'));
     }
   }
 
@@ -103,7 +104,7 @@ export function EventDetailsPage() {
   }
 
   if (loading) {
-    return <main className="mx-auto max-w-6xl p-4 sm:p-6"><p className="text-sm text-fg-muted">Loading event…</p></main>;
+    return <main className="mx-auto max-w-6xl p-4 sm:p-6"><p className="text-sm text-fg-muted">{t('eventDetails.loading')}</p></main>;
   }
   if (error || !event) {
     return (
@@ -129,8 +130,8 @@ export function EventDetailsPage() {
           <span className="max-w-[min(60vw,32rem)] truncate font-medium text-fg">{event.name}</span>
         </div>
         <div className="flex items-center gap-2">
-          <Button small variant="secondary" icon={Share2} onClick={copyEventUrl}>Share</Button>
-          <Button small variant="secondary" icon={QrCode} onClick={() => { setQrError(''); setQrOpen(true); }}>QR code</Button>
+          <Button small variant="secondary" icon={Share2} onClick={copyEventUrl}>{t('eventDetails.share')}</Button>
+          <Button small variant="secondary" icon={QrCode} onClick={() => { setQrError(''); setQrOpen(true); }}>{t('eventDetails.qrCode')}</Button>
         </div>
       </div>
 
@@ -142,13 +143,13 @@ export function EventDetailsPage() {
           </div>
           <h1 className="text-2xl font-bold text-fg sm:text-3xl">{event.name}</h1>
           <div className="mt-6 whitespace-pre-wrap break-words text-sm leading-7 text-fg-muted">
-            {event.description || 'No description has been provided for this event.'}
+            {event.description || t('eventDetails.noDescription')}
           </div>
           {(event.minBirthDate || event.maxBirthDate) && (
             <div className="mt-6 rounded-xl bg-surface-muted p-4">
-              <h2 className="text-sm font-semibold text-fg">Age eligibility</h2>
+              <h2 className="text-sm font-semibold text-fg">{t('eventDetails.ageEligibility')}</h2>
               <p className="mt-1 text-sm text-fg-muted">
-                Birth date must be between {event.minBirthDate ? formatDate(event.minBirthDate) : 'any date'} and {event.maxBirthDate ? formatDate(event.maxBirthDate) : 'any date'}.
+                Birth date must be between {event.minBirthDate ? formatDate(event.minBirthDate) : t('eventDetails.anyDate')} and {event.maxBirthDate ? formatDate(event.maxBirthDate) : 'any date'}.
               </p>
             </div>
           )}
@@ -159,7 +160,7 @@ export function EventDetailsPage() {
         <aside className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
           <div className="mb-4 flex items-center gap-2">
             <UserRound className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-semibold text-fg">Your profile</h2>
+            <h2 className="text-lg font-semibold text-fg">{t('eventDetails.profile')}</h2>
           </div>
           <div className="mb-5 flex flex-col items-center">
             <div className="h-24 w-24 overflow-hidden rounded-full border border-line bg-primary-soft">
@@ -167,22 +168,22 @@ export function EventDetailsPage() {
                 ? <img src={profilePicture} alt="Your profile" className="h-full w-full object-cover" onError={() => setPictureFailed(true)} />
                 : <div className="flex h-full w-full items-center justify-center text-primary"><ImageIcon className="h-8 w-8" /></div>}
             </div>
-            {!profilePicture && <p className="mt-2 text-xs font-semibold text-danger">Profile picture missing</p>}
+            {!profilePicture && <p className="mt-2 text-xs font-semibold text-danger">{t('eventDetails.pictureMissing')}</p>}
             <p className="mt-2 text-center font-semibold text-fg">{user?.fullName || 'Your profile'}</p>
           </div>
           <dl className="divide-y divide-line">
-            <ProfileValue label="First name" value={user?.name} />
-            <ProfileValue label="Last name" value={user?.lastName} />
-            <ProfileValue label="Email" value={user?.email} />
-            <ProfileValue label="Phone" value={user?.phoneNumber} />
-            <ProfileValue label="Birth date" value={user?.birthDate ? formatDate(user.birthDate) : null} />
-            <ProfileValue label="School" value={user?.schoolName} />
-            <ProfileValue label="Grade" value={user?.grade} />
+            <ProfileValue label={t('eventDetails.firstName')} value={user?.name} />
+            <ProfileValue label={t('eventDetails.lastName')} value={user?.lastName} />
+            <ProfileValue label={t('eventDetails.email')} value={user?.email} />
+            <ProfileValue label={t('eventDetails.phone')} value={user?.phoneNumber} />
+            <ProfileValue label={t('eventDetails.birthDate')} value={user?.birthDate ? formatDate(user.birthDate) : null} />
+            <ProfileValue label={t('eventDetails.school')} value={user?.schoolName} />
+            <ProfileValue label={t('eventDetails.grade')} value={user?.grade} />
           </dl>
           {!profileComplete && (
             <div className="mt-4 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-soft p-3 text-xs text-danger">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>Some profile information is missing. Please complete it before signing up.</span>
+              <span>{t('eventDetails.profileIncomplete')}</span>
             </div>
           )}
           <Link to="/account" className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line-strong px-3 py-2 text-sm font-medium text-fg hover:bg-surface-muted">
@@ -192,11 +193,11 @@ export function EventDetailsPage() {
           {hasRole('Student') && (
             <div className="mt-5 border-t border-line pt-5">
               {alreadyJoined ? (
-                <p className="mb-3 rounded-lg bg-success-soft p-3 text-sm font-medium text-success">You are already registered for this event.</p>
+                <p className="mb-3 rounded-lg bg-success-soft p-3 text-sm font-medium text-success">{t('eventDetails.alreadyRegistered')}</p>
               ) : statusEnded ? (
-                <p className="mb-3 text-sm text-fg-muted">Registration is closed because this event has ended.</p>
+                <p className="mb-3 text-sm text-fg-muted">{t('eventDetails.registrationClosed')}</p>
               ) : !eligible ? (
-                <p className="mb-3 text-sm text-danger">Your birth date does not meet this event’s age requirements, or it is missing from your profile.</p>
+                <p className="mb-3 text-sm text-danger">{t('eventDetails.ageIneligible')}</p>
               ) : null}
               <Button className="w-full" disabled={!canSignUp} onClick={() => setJoining(true)}>
                 Sign up for this event
@@ -215,7 +216,7 @@ export function EventDetailsPage() {
         />
       )}
       {qrOpen && (
-        <Modal title="Event QR code" onClose={() => setQrOpen(false)}>
+        <Modal title={t('eventDetails.qrTitle')} onClose={() => setQrOpen(false)}>
           <div className="flex flex-col items-center">
             <img
               src={`https://api.qrserver.com/v1/create-qr-code/?format=png&size=320x320&margin=12&data=${encodeURIComponent(eventUrl)}`}
@@ -224,7 +225,7 @@ export function EventDetailsPage() {
             />
             <p className="mt-3 break-all text-center text-xs text-fg-muted">{eventUrl}</p>
             {qrError && <div className="mt-3 w-full"><Alert message={qrError} /></div>}
-            <Button className="mt-4 w-full" icon={Download} onClick={downloadQrCode}>Download PNG</Button>
+            <Button className="mt-4 w-full" icon={Download} onClick={downloadQrCode}>{t('eventDetails.downloadPng')}</Button>
           </div>
         </Modal>
       )}

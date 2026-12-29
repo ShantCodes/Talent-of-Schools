@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { Download, Trash2, Trophy, UsersRound } from 'lucide-react';
-import { downloadMedia } from '../../../lib/api';
+import { api, apiUrl, downloadMedia } from '../../../lib/api';
 import { eventsApi, findById, participantsApi } from '../../../lib/endpoints';
 import type { EventItem, Participant, ParticipantResult } from '../../../lib/endpoints';
 import { useI18n } from '../../../i18n/I18nContext';
@@ -9,6 +9,7 @@ import { Alert, BackLink, Button, PageHeader, Pagination, Table, cell, errorText
 import { UserAvatar } from '../../../components/Avatar';
 import { useAuth } from '../../../context/AuthContext';
 import { ImagePreview } from '../../../components/ImagePreview';
+import { useEffect } from 'react';
 
 export function EventParticipantsPage() {
   const { t } = useI18n();
@@ -84,7 +85,9 @@ export function EventParticipantsPage() {
             </td>
             <td className={cell}>
               {participant.documentId
-                ? <ImagePreview mediaId={participant.documentId} />
+                ? event?.isOnline
+                  ? <VideoSubmissionPlayer mediaId={participant.documentId} />
+                  : <ImagePreview mediaId={participant.documentId} />
                 : <span className="text-fg-subtle">—</span>}
             </td>
             <td className={`${cell} text-end`}>
@@ -109,5 +112,52 @@ export function EventParticipantsPage() {
       </Table>
       {confirmDialog}
     </>
+  );
+}
+
+
+function VideoSubmissionPlayer({ mediaId }: { mediaId: number }) {
+  const [source, setSource] = useState('');
+  const [error, setError] = useState('');
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    api<{ token: string }>(`/api/media/stream-token/${mediaId}`, { method: 'POST' })
+      .then(({ token }) => {
+        if (active) setSource(apiUrl(`/api/media/stream/${mediaId}?token=${encodeURIComponent(token)}`));
+      })
+      .catch(e => { if (active) setError(errorText(e)); });
+    return () => { active = false; };
+  }, [mediaId]);
+
+  if (error) return <span className="text-sm text-danger">{error}</span>;
+  if (!source) return <span className="text-sm text-fg-subtle">Preparing video…</span>;
+
+  return (
+    <div className={expanded ? 'relative w-72 max-w-full' : 'w-24'}>
+      <video
+        className={expanded
+          ? 'h-40 w-72 max-w-full rounded-lg bg-black object-contain'
+          : 'h-10 w-24 cursor-pointer rounded-xl bg-black object-cover'}
+        controls={expanded}
+        preload="metadata"
+        playsInline
+        src={source}
+        onClick={() => { if (!expanded) setExpanded(true); }}
+        aria-label={expanded ? 'Video submission player' : 'Open video submission'}
+      />
+      {expanded && (
+        <button
+          type="button"
+          onClick={() => setExpanded(false)}
+          className="absolute -right-2 -top-2 rounded-full bg-gray-900 p-1 text-white shadow hover:bg-gray-700"
+          aria-label="Collapse video"
+          title="Collapse video"
+        >
+          <span aria-hidden>×</span>
+        </button>
+      )}
+    </div>
   );
 }

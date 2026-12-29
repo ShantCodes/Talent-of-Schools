@@ -26,6 +26,16 @@ public class EventParticipantService(
         var existingUser = await eventParticipantRepository.GetEventParticipantByUserIdAndEventIdAsync(request.UserId, request.EventId);
         var existingEvent = await eventService.GetEventAsync(request.EventId);
         var user = await authService.GetCurrentUserAsync(userId);
+
+        if (existingEvent.IsOnline &&
+            (request.FileStream == null || !string.Equals(Path.GetExtension(request.FileName), ".mp4", StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new AppException("Online competitions require an MP4 video submission.", 400);
+        }
+
+        if (existingEvent.IsOnline && string.IsNullOrWhiteSpace(request.FileName))
+            throw new AppException("A video submission is required for this online competition.", 400);
+
         // if (user.BirthDate < existingEvent.MinBirthDate || user.BirthDate > existingEvent.MaxBirthDate)
         // {
         //     throw new InvalidOperationException("the user is not in the age range");

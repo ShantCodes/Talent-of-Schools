@@ -1,0 +1,233 @@
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import {
+  AlertCircle, ArrowLeft, CalendarDays, Check, Clipboard, Download,
+  ExternalLink, Image as ImageIcon, QrCode, Share2, UserRound
+} from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { useI18n } from '../../i18n/I18nContext';
+import { eventsApi, findById, usersApi } from '../../lib/endpoints';
+import type { EventItem } from '../../lib/endpoints';
+import {
+  Alert, Button, Modal, errorText, formatDate, useLoaded
+} from '../../components/ui';
+import { SignUpModal, isBirthDateEligible } from './EventsPage';
+
+function ProfileValue({ label, value }: { label: string; value?: string | number | null }) {
+  const missing = value === null || value === undefined || String(value).trim() === '';
+  return (
+    <div className="flex items-start justify-between gap-3 border-b border-line py-2 last:border-0">
+      <dt className="text-sm text-fg-muted">{label}</dt>
+      {missing
+        ? <dd className="text-end text-xs font-semibold text-danger">Missing — complete your profile</dd>
+        : <dd className="break-all text-end text-sm font-medium text-fg">{value}</dd>}
+    </div>
+  );
+}
+
+export function EventDetailsPage() {
+  const { id } = useParams();
+  const eventId = Number(id);
+  const { t } = useI18n();
+  const { user, hasRole } = useAuth();
+  const location = useLocation();
+  const { data: event, loading, error } = useLoaded<EventItem>(
+    () => Number.isSafeInteger(eventId) && eventId > 0
+      ? findById(eventsApi.list, eventId)
+      : Promise.resolve(null),
+    [eventId]
+  );
+  const [joining, setJoining] = useState(false);
+  const [shareNotice, setShareNotice] = useState('');
+  const [shareError, setShareError] = useState('');
+  const [qrOpen, setQrOpen] = useState(false);
+  const [qrError, setQrError] = useState('');
+  const [profilePicture, setProfilePicture] = useState<string | null>(null);
+  const [pictureFailed, setPictureFailed] = useState(false);
+
+  useEffect(() => {
+    let objectUrl: string | null = null;
+    let active = true;
+    if (!user?.profilePictureMediaId) {
+      setProfilePicture(user?.profilePictureUrl ?? null);
+      return () => { active = false; };
+    }
+    usersApi.getProfilePicture(user.profilePictureMediaId)
+      .then(blob => {
+        if (!active) return;
+        objectUrl = URL.createObjectURL(blob);
+        setProfilePicture(objectUrl);
+      })
+      .catch(() => { if (active) setProfilePicture(user.profilePictureUrl ?? null); });
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [user?.profilePictureMediaId, user?.profilePictureUrl]);
+
+  const eventUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const statusEnded = event ? Date.now() > new Date(event.endDate).getTime() : false;
+  const eligible = event ? isBirthDateEligible(event, user?.birthDate) : false;
+  const alreadyJoined = event?.title !== null && event?.title !== undefined;
+  const canSignUp = hasRole('Student') && !statusEnded && eligible && !alreadyJoined;
+
+  async function copyEventUrl() {
+    try {
+      await navigator.clipboard.writeText(eventUrl);
+      setShareError('');
+      setShareNotice('Event link copied to clipboard.');
+    } catch {
+      setShareNotice('');
+      setShareError('Could not access the clipboard. Please copy the page URL from your browser.');
+    }
+  }
+
+  async function downloadQrCode() {
+    setQrError('');
+    try {
+      const imageUrl = `https://api.qrserver.com/v1/create-qr-code/?format=png&size=640x640&margin=16&data=${encodeURIComponent(eventUrl)}`;
+      const response = await fetch(imageUrl);
+      if (!response.ok) throw new Error('QR code image could not be generated.');
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = `event-${event?.id ?? 'page'}-qr.png`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(objectUrl);
+    } catch (error) {
+      setQrError(errorText(error));
+    }
+  }
+
+  if (loading) {
+    return <main className="mx-auto max-w-6xl p-4 sm:p-6"><p className="text-sm text-fg-muted">Loading event…</p></main>;
+  }
+  if (error || !event) {
+    return (
+      <main className="mx-auto max-w-6xl p-4 sm:p-6">
+        <Alert message={error || t('common.notFound')} />
+        <Link to="/events" className="inline-flex items-center gap-2 text-sm text-primary hover:underline"><ArrowLeft className="h-4 w-4" />{t('studentEvents.title')}</Link>
+      </main>
+    );
+  }
+
+  const profileComplete = Boolean(
+    user?.name?.trim() && user?.lastName?.trim() && user?.email?.trim() &&
+    user?.phoneNumber?.trim() && user?.birthDate && user?.schoolId != null &&
+    user?.grade != null && (user?.profilePictureMediaId || user?.profilePictureUrl)
+  );
+
+  return (
+    <main className="mx-auto max-w-6xl p-4 sm:p-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
+          <Link to="/events" className="text-fg-muted hover:text-primary hover:underline">{t('studentEvents.title')}</Link>
+          <span className="text-fg-subtle">/</span>
+          <span className="max-w-[min(60vw,32rem)] truncate font-medium text-fg">{event.name}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button small variant="secondary" icon={Share2} onClick={copyEventUrl}>Share</Button>
+          <Button small variant="secondary" icon={QrCode} onClick={() => { setQrError(''); setQrOpen(true); }}>QR code</Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-7">
+          <div className="mb-4 flex items-center gap-2 text-sm text-fg-muted">
+            <CalendarDays className="h-4 w-4" />
+            <span>{formatDate(event.startDate)} – {formatDate(event.endDate)}</span>
+          </div>
+          <h1 className="text-2xl font-bold text-fg sm:text-3xl">{event.name}</h1>
+          <div className="mt-6 whitespace-pre-wrap break-words text-sm leading-7 text-fg-muted">
+            {event.description || 'No description has been provided for this event.'}
+          </div>
+          {(event.minBirthDate || event.maxBirthDate) && (
+            <div className="mt-6 rounded-xl bg-surface-muted p-4">
+              <h2 className="text-sm font-semibold text-fg">Age eligibility</h2>
+              <p className="mt-1 text-sm text-fg-muted">
+                Birth date must be between {event.minBirthDate ? formatDate(event.minBirthDate) : 'any date'} and {event.maxBirthDate ? formatDate(event.maxBirthDate) : 'any date'}.
+              </p>
+            </div>
+          )}
+          {shareNotice && <div className="mt-5 flex items-center gap-2 text-sm text-success"><Check className="h-4 w-4" />{shareNotice}</div>}
+          {shareError && <Alert message={shareError} />}
+        </section>
+
+        <aside className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+          <div className="mb-4 flex items-center gap-2">
+            <UserRound className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-semibold text-fg">Your profile</h2>
+          </div>
+          <div className="mb-5 flex flex-col items-center">
+            <div className="h-24 w-24 overflow-hidden rounded-full border border-line bg-primary-soft">
+              {profilePicture && !pictureFailed
+                ? <img src={profilePicture} alt="Your profile" className="h-full w-full object-cover" onError={() => setPictureFailed(true)} />
+                : <div className="flex h-full w-full items-center justify-center text-primary"><ImageIcon className="h-8 w-8" /></div>}
+            </div>
+            {!profilePicture && <p className="mt-2 text-xs font-semibold text-danger">Profile picture missing</p>}
+            <p className="mt-2 text-center font-semibold text-fg">{user?.fullName || 'Your profile'}</p>
+          </div>
+          <dl className="divide-y divide-line">
+            <ProfileValue label="First name" value={user?.name} />
+            <ProfileValue label="Last name" value={user?.lastName} />
+            <ProfileValue label="Email" value={user?.email} />
+            <ProfileValue label="Phone" value={user?.phoneNumber} />
+            <ProfileValue label="Birth date" value={user?.birthDate ? formatDate(user.birthDate) : null} />
+            <ProfileValue label="School" value={user?.schoolName} />
+            <ProfileValue label="Grade" value={user?.grade} />
+          </dl>
+          {!profileComplete && (
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-soft p-3 text-xs text-danger">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>Some profile information is missing. Please complete it before signing up.</span>
+            </div>
+          )}
+          <Link to="/account" className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line-strong px-3 py-2 text-sm font-medium text-fg hover:bg-surface-muted">
+            Complete profile <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+
+          {hasRole('Student') && (
+            <div className="mt-5 border-t border-line pt-5">
+              {alreadyJoined ? (
+                <p className="mb-3 rounded-lg bg-success-soft p-3 text-sm font-medium text-success">You are already registered for this event.</p>
+              ) : statusEnded ? (
+                <p className="mb-3 text-sm text-fg-muted">Registration is closed because this event has ended.</p>
+              ) : !eligible ? (
+                <p className="mb-3 text-sm text-danger">Your birth date does not meet this event’s age requirements, or it is missing from your profile.</p>
+              ) : null}
+              <Button className="w-full" disabled={!canSignUp} onClick={() => setJoining(true)}>
+                Sign up for this event
+              </Button>
+              {!profileComplete && canSignUp && <p className="mt-2 text-center text-xs text-danger">Please complete the missing profile fields.</p>}
+            </div>
+          )}
+        </aside>
+      </div>
+
+      {joining && (
+        <SignUpModal
+          event={event}
+          onClose={() => setJoining(false)}
+          onDone={() => { setJoining(false); window.location.reload(); }}
+        />
+      )}
+      {qrOpen && (
+        <Modal title="Event QR code" onClose={() => setQrOpen(false)}>
+          <div className="flex flex-col items-center">
+            <img
+              src={`https://api.qrserver.com/v1/create-qr-code/?format=png&size=320x320&margin=12&data=${encodeURIComponent(eventUrl)}`}
+              alt="QR code for this event"
+              className="h-64 w-64 max-w-full rounded-lg bg-white p-2"
+            />
+            <p className="mt-3 break-all text-center text-xs text-fg-muted">{eventUrl}</p>
+            {qrError && <div className="mt-3 w-full"><Alert message={qrError} /></div>}
+            <Button className="mt-4 w-full" icon={Download} onClick={downloadQrCode}>Download PNG</Button>
+          </div>
+        </Modal>
+      )}
+    </main>
+  );
+}

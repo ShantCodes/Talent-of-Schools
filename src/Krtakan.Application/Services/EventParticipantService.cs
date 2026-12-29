@@ -1,6 +1,7 @@
 using Krtakan.Application.Exceptions;
 using Krtakan.Application.ViewModels.EventParticipant;
 using Krtakan.Domain.Entities;
+using Krtakan.Domain.Constants;
 using Krtakan.Domain.Interfaces;
 using AutoMapper;
 using Krtakan.Domain.Common;
@@ -39,6 +40,13 @@ public class EventParticipantService(
 
         if (existingEvent.IsOnline && string.IsNullOrWhiteSpace(request.FileName))
             throw new AppException("A video submission is required for this online competition.", 400);
+
+        var offlineAllowedExtensions = new[] { ".mp3", ".mp4", ".jpg", ".jpeg", ".png" };
+        if (!existingEvent.IsOnline && request.FileStream != null &&
+            !offlineAllowedExtensions.Contains(submittedExtension, StringComparer.OrdinalIgnoreCase))
+        {
+            throw new AppException("Offline submissions support only MP3, MP4, JPG, JPEG, and PNG files.", 400);
+        }
 
         // if (user.BirthDate < existingEvent.MinBirthDate || user.BirthDate > existingEvent.MaxBirthDate)
         // {

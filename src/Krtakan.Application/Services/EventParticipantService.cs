@@ -53,7 +53,7 @@ public class EventParticipantService(
                 request.FileStream,
                 request.FileName,
                 2,
-                1,
+                existingEvent.IsOnline ? 2 : 1,
                 cancellationToken
             );
             documentId = media.Id;

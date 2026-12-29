@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  AlertCircle, ArrowLeft, CalendarDays, Check, Download,
+  AlertCircle, ArrowLeft, CalendarDays, Download,
   ExternalLink, FileText, Image as ImageIcon, LoaderCircle, QrCode, Share2, UserRound
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -222,8 +222,14 @@ export function EventDetailsPage() {
           <span className="text-fg-subtle">/</span>
           <span className="max-w-[min(60vw,32rem)] truncate font-medium text-fg">{event.name}</span>
         </div>
-        <div className="flex items-center gap-2">
-          <Button small variant="secondary" icon={Share2} onClick={copyEventUrl}>{t('eventDetails.share')}</Button>
+        <div className="flex items-start gap-2">
+          <div className="flex flex-col items-end gap-2">
+            <Button small variant="secondary" icon={Share2} onClick={copyEventUrl}>{t('eventDetails.share')}</Button>
+            <div className="w-full">
+              <Alert message={shareNotice} kind="success" onClose={() => setShareNotice('')} />
+              <Alert message={shareError} onClose={() => setShareError('')} />
+            </div>
+          </div>
           <Button small variant="secondary" icon={QrCode} onClick={() => { setQrError(''); setQrOpen(true); }}>{t('eventDetails.qrCode')}</Button>
         </div>
       </div>
@@ -288,8 +294,6 @@ export function EventDetailsPage() {
               </div>
             </section>
           )}
-          {shareNotice && <div className="mt-5 flex items-center gap-2 text-sm text-success"><Check className="h-4 w-4" />{shareNotice}</div>}
-          {shareError && <Alert message={shareError} />}
         </section>
 
         <aside className="rounded-2xl border border-line bg-surface p-5 shadow-sm">

@@ -19,7 +19,8 @@ public class EventParticipantService(
     IMediaService mediaService,
     IAuthService authService,
     IEventService eventService,
-    IScoringRepository scoringRepository) : IEventParticipantService
+    IScoringRepository scoringRepository,
+    IMediaFolderRepository mediaFolderRepository) : IEventParticipantService
 {
     public async Task<EventParticipantViewModel> CreateEventParticipantAsync(CreateEventParticipantRequest request, int userId, CancellationToken cancellationToken = default)
     {
@@ -52,10 +53,21 @@ public class EventParticipantService(
 
         if (request.FileStream != null && !string.IsNullOrEmpty(request.FileName))
         {
+            var uploadFolderId = 2;
+            if (existingEvent.IsOnline)
+            {
+                var musicFolders = await mediaFolderRepository.ListAsync(
+                    folder => folder.Name == "Music", 1, 1, cancellationToken);
+                var musicFolder = musicFolders.Items.FirstOrDefault();
+                if (musicFolder == null)
+                    throw new AppException("The Music media folder is not configured.", 500);
+                uploadFolderId = musicFolder.Id;
+            }
+
             var media = await mediaService.UploadMediaAsync(
                 request.FileStream,
                 request.FileName,
-                2,
+                uploadFolderId,
                 existingEvent.IsOnline ? 2 : 1,
                 cancellationToken
             );

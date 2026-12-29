@@ -144,6 +144,46 @@ public class EventParticipantService(
         return true;
     }
 
+    public async Task<IReadOnlyList<ParticipantResultViewModel>> GetMyParticipantResultsAsync(
+        int eventId,
+        int userId,
+        CancellationToken cancellationToken = default)
+    {
+        var scores = await scoringRepository.GetScoresByEventIdAsync(eventId);
+        if (scores is null || !scores.Any())
+            return Array.Empty<ParticipantResultViewModel>();
+
+        var averages = scores
+            .GroupBy(s => s.EventParticipantId)
+            .Select(g => new { EventParticipantId = g.Key, AverageScore = g.Average(s => s.Score) })
+            .OrderByDescending(r => r.AverageScore)
+            .ToList();
+
+        var participants = await eventParticipantRepository.GetParticipantsWithUserDetailsByIdsAsync(
+            averages.Select(r => r.EventParticipantId), cancellationToken);
+        var participantLookup = participants.ToDictionary(p => p.Id);
+
+        return averages
+            .Select((result, index) => new { result, Rank = index + 1 })
+            .Where(x => participantLookup.TryGetValue(x.result.EventParticipantId, out var p) && p.UserId == userId)
+            .Select(x =>
+            {
+                var participant = participantLookup[x.result.EventParticipantId];
+                return new ParticipantResultViewModel
+                {
+                    EventParticipantId = participant.Id,
+                    Rank = x.Rank,
+                    Title = participant.Title,
+                    Author = participant.Author,
+                    UserName = participant.User.Name,
+                    UserLastName = participant.User.LastName,
+                    ProfilePictureId = participant.User.ProfilePictureMediaId,
+                    AverageScore = Math.Round(x.result.AverageScore, 2)
+                };
+            })
+            .ToList();
+    }
+
     public async Task<IReadOnlyList<ParticipantResultViewModel>> GetParticipantResultsAsync(
     int eventId,
     CancellationToken cancellationToken = default)

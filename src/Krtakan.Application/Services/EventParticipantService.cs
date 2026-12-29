@@ -149,39 +149,35 @@ public class EventParticipantService(
         int userId,
         CancellationToken cancellationToken = default)
     {
-        var scores = await scoringRepository.GetScoresByEventIdAsync(eventId);
-        if (scores is null || !scores.Any())
+        var submissions = await eventParticipantRepository.GetMyParticipantsByEventIdAsync(
+            userId, eventId, cancellationToken);
+        if (submissions.Count == 0)
             return Array.Empty<ParticipantResultViewModel>();
 
-        var averages = scores
+        var scores = await scoringRepository.GetScoresByEventIdAsync(eventId);
+        var averages = (scores ?? Enumerable.Empty<Scoring>())
             .GroupBy(s => s.EventParticipantId)
             .Select(g => new { EventParticipantId = g.Key, AverageScore = g.Average(s => s.Score) })
             .OrderByDescending(r => r.AverageScore)
             .ToList();
 
-        var participants = await eventParticipantRepository.GetParticipantsWithUserDetailsByIdsAsync(
-            averages.Select(r => r.EventParticipantId), cancellationToken);
-        var participantLookup = participants.ToDictionary(p => p.Id);
+        var ranks = averages
+            .Select((result, index) => new { result.EventParticipantId, Rank = index + 1 })
+            .ToDictionary(x => x.EventParticipantId, x => x.Rank);
+        var averageLookup = averages.ToDictionary(x => x.EventParticipantId, x => Math.Round(x.AverageScore, 2));
 
-        return averages
-            .Select((result, index) => new { result, Rank = index + 1 })
-            .Where(x => participantLookup.TryGetValue(x.result.EventParticipantId, out var p) && p.UserId == userId)
-            .Select(x =>
-            {
-                var participant = participantLookup[x.result.EventParticipantId];
-                return new ParticipantResultViewModel
-                {
-                    EventParticipantId = participant.Id,
-                    Rank = x.Rank,
-                    Title = participant.Title,
-                    Author = participant.Author,
-                    UserName = participant.User.Name,
-                    UserLastName = participant.User.LastName,
-                    ProfilePictureId = participant.User.ProfilePictureMediaId,
-                    AverageScore = Math.Round(x.result.AverageScore, 2)
-                };
-            })
-            .ToList();
+        return submissions.Select(participant => new ParticipantResultViewModel
+        {
+            EventParticipantId = participant.Id,
+            Rank = ranks.TryGetValue(participant.Id, out var rank) ? rank : null,
+            Title = participant.Title,
+            Author = participant.Author,
+            UserName = participant.User.Name,
+            UserLastName = participant.User.LastName,
+            ProfilePictureId = participant.User.ProfilePictureMediaId,
+            School = participant.User.School?.Name,
+            AverageScore = averageLookup.TryGetValue(participant.Id, out var average) ? average : null
+        }).ToList();
     }
 
     public async Task<IReadOnlyList<ParticipantResultViewModel>> GetParticipantResultsAsync(

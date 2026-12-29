@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   AlertCircle, ArrowLeft, CalendarDays, Check, Download,
-  ExternalLink, Image as ImageIcon, QrCode, Share2, UserRound
+  ExternalLink, FileText, Image as ImageIcon, LoaderCircle, QrCode, Share2, UserRound
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../i18n/I18nContext';
@@ -12,6 +12,64 @@ import {
   Alert, Button, Modal, errorText, formatDate, useLoaded
 } from '../../components/ui';
 import { SignUpModal, isBirthDateEligible } from './EventsPage';
+import { getMediaPreview } from '../../lib/api';
+
+function SubmissionMedia({ mediaId }: { mediaId: number | null }) {
+  const [media, setMedia] = useState<{ url: string; type: string } | null>(null);
+  const [loading, setLoading] = useState(Boolean(mediaId));
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+    if (!mediaId) {
+      setMedia(null);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setFailed(false);
+    getMediaPreview(mediaId)
+      .then(result => {
+        if (!active) { URL.revokeObjectURL(result.url); return; }
+        objectUrl = result.url;
+        setMedia(result);
+      })
+      .catch(() => { if (active) setFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [mediaId]);
+
+  if (!mediaId) return <p className="mt-3 text-sm text-fg-muted">No file attached.</p>;
+  if (loading) return <div className="mt-3 flex items-center gap-2 text-sm text-fg-muted"><LoaderCircle className="h-4 w-4 animate-spin" />Loading your submission…</div>;
+  if (failed || !media) return <p className="mt-3 text-sm text-danger">Could not load your submitted file.</p>;
+
+  return (
+    <div className="mt-3 overflow-hidden rounded-lg border border-line bg-surface">
+      {media.type.startsWith('video/') ? (
+        <video className="max-h-[480px] w-full bg-black" src={media.url} controls playsInline preload="metadata">Your browser cannot play this video.</video>
+      ) : media.type.startsWith('image/') ? (
+        <a href={media.url} target="_blank" rel="noreferrer" aria-label="Open submitted image">
+          <img src={media.url} alt="Your submitted document" className="max-h-[480px] w-full object-contain" />
+        </a>
+      ) : media.type === 'application/pdf' ? (
+        <iframe src={media.url} title="Your submitted document" className="h-[480px] w-full" />
+      ) : (
+        <a href={media.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 p-4 text-sm font-medium text-primary hover:underline">
+          <FileText className="h-5 w-5" /> Open your submitted file
+        </a>
+      )}
+      <div className="border-t border-line px-3 py-2">
+        <a href={media.url} download className="inline-flex items-center gap-2 text-xs font-medium text-primary hover:underline">
+          <Download className="h-3.5 w-3.5" /> Download submission
+        </a>
+      </div>
+    </div>
+  );
+}
 
 function ProfileValue({ label, value }: { label: string; value?: string | number | null }) {
   const { t } = useI18n();
@@ -196,6 +254,7 @@ export function EventDetailsPage() {
                   <div key={result.eventParticipantId} className="rounded-xl border border-line bg-surface-muted p-4">
                     <h3 className="font-semibold text-fg">{result.title}</h3>
                     <p className="mt-1 text-sm text-fg-muted">{t('common.author')}: {result.author}</p>
+                    <SubmissionMedia mediaId={result.documentId} />
                     <div className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3">
                       <div>
                         <p className="text-xs text-fg-muted">{t('participants.col.average')}</p>

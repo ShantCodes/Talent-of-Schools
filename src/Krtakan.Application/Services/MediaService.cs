@@ -16,8 +16,7 @@ public class MediaService(
     IFileStorage fileStorage,
     IUnitOfWork unitOfWork,
     IOptions<FileStorageOptions> storageOptions,
-    IMediaFolderRepository folderRepository,
-    IVideoCompressionService videoCompressionService) : IMediaService
+    IMediaFolderRepository folderRepository) : IMediaService
 {
     public async Task<Media?> GetMediaByIdAsync(
         int id,
@@ -51,20 +50,12 @@ public class MediaService(
         var uploadFileName = fileName;
 
         MemoryStream? compressedStream = null;
-        string? compressedVideoPath = null;
-        FileStream? compressedVideoStream = null;
 
         try
         {
             var imageExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
 
-            if (extension == ".mp4")
-            {
-                compressedVideoPath = await videoCompressionService.CompressAsync(content, cancellationToken);
-                compressedVideoStream = new FileStream(compressedVideoPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-                uploadContent = compressedVideoStream;
-            }
-            else if (imageExtensions.Contains(extension))
+            if (imageExtensions.Contains(extension))
             {
                 compressedStream = await CompressImageAsync(
                     content,
@@ -98,8 +89,6 @@ public class MediaService(
         finally
         {
             compressedStream?.Dispose();
-            compressedVideoStream?.Dispose();
-            if (compressedVideoPath != null && File.Exists(compressedVideoPath)) File.Delete(compressedVideoPath);
         }
     }
 

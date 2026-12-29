@@ -1,4 +1,4 @@
-import { api, apiUrl, buildHeaders, json } from './api'
+import { api, apiUrl, buildHeaders, json, uploadWithProgress } from './api'
 import type { PagedResult, RegisterRequest, RegisterResult, Role, School, User } from '../features/auth/types'
 import { authStore } from '../features/auth/authStore';
 
@@ -71,13 +71,15 @@ export const participantsApi = {
       `/api/EventParticipant/event/${eventId}/details?${params.toString()}`
     );
   },
-  signUp: (eventId: number, title: string, author: string, file?: File | null) => {
+  signUp: (eventId: number, title: string, author: string, file?: File | null, onProgress?: (percent: number) => void) => {
     const form = new FormData()
     form.append('Title', title)
     form.append('Author', author)
     form.append('EventId', String(eventId))
     if (file) form.append('File', file)
-    return api<Participant>('/api/EventParticipant/signup', { method: 'POST', body: form })
+    return onProgress
+      ? uploadWithProgress<Participant>('/api/EventParticipant/signup', form, onProgress)
+      : api<Participant>('/api/EventParticipant/signup', { method: 'POST', body: form })
   },
   update: (id: number, title: string, author: string, documentId: number | null) =>
     api(`/api/EventParticipant/${id}`, json('PUT', { title, author, documentId })),

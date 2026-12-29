@@ -3,6 +3,7 @@ namespace Krtakan.Api.ViewModels;
 public class ParticipantResultViewModel
 {
     public int EventParticipantId { get; set; }
+    public int? DocumentId { get; set; }
     public int? Rank { get; set; }
     public string Title { get; set; }
     public string Author { get; set; }

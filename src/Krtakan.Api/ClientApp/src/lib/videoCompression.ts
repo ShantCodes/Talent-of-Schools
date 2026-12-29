@@ -60,6 +60,8 @@ export async function compressVideoInBrowser(file: File, onProgress: ProgressCal
     });
     if (!result.size) throw new Error('Video compression produced an empty file.');
     onProgress(100);
+    // Avoid replacing a small/low-bitrate source with a larger re-encoded file.
+    if (result.size >= file.size) return file;
     const extension = result.type.includes('mp4') ? '.mp4' : '.webm';
     return new File([result], file.name.replace(/\.mp4$/i, '') + '-compressed' + extension, { type: result.type });
   } finally {

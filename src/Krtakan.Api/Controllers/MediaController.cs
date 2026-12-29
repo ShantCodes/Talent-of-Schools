@@ -51,7 +51,12 @@ public class MediaController(IMediaService mediaService, IMemoryCache cache) : C
         if (media == null) return NotFound();
 
         var stream = await mediaService.GetFileStreamAsync(id, cancellationToken);
+        var contentType = Path.GetExtension(media.RelativePath).ToLowerInvariant() switch
+        {
+            ".webm" => "video/webm",
+            _ => "video/mp4"
+        };
         Response.Headers.CacheControl = "private, no-store";
-        return File(stream, "video/mp4", enableRangeProcessing: true);
+        return File(stream, contentType, enableRangeProcessing: true);
     }
 }

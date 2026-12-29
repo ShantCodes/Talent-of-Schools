@@ -11,6 +11,7 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   login: (credentials: LoginRequest) => Promise<User>;
+  updateUser: (user: User) => void;
   logout: () => void;
   hasRole: (...roles: string[]) => boolean;
 }
@@ -48,6 +49,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = useCallback(() => {
     authStore.clear();
     setUser(null);
+  }, []);
+
+  const updateUser = useCallback((updatedUser: User) => {
+    const currentSession = authStore.get();
+    if (currentSession) {
+      authStore.save({ ...currentSession, user: updatedUser });
+    }
+    setUser(updatedUser);
   }, []);
 
   useEffect(() => {
@@ -91,7 +100,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const hasRole = (...roles: string[]) => !!user && user.roles.some(role => roles.includes(role));
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, logout, hasRole }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, updateUser, logout, hasRole }}>
       {ready ? children : <p className="p-10 text-center text-fg-subtle">{translate('common.loading')}</p>}
     </AuthContext.Provider>
   );

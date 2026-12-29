@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import {
-  AlertCircle, ArrowLeft, CalendarDays, Check, Clipboard, Download,
+  AlertCircle, ArrowLeft, CalendarDays, Check, Download,
   ExternalLink, Image as ImageIcon, QrCode, Share2, UserRound
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -30,7 +30,6 @@ export function EventDetailsPage() {
   const eventId = Number(id);
   const { t } = useI18n();
   const { user, hasRole } = useAuth();
-  const location = useLocation();
   const { data: event, loading, error } = useLoaded<EventItem>(
     () => Number.isSafeInteger(eventId) && eventId > 0
       ? findById(eventsApi.list, eventId)
@@ -38,6 +37,7 @@ export function EventDetailsPage() {
     [eventId]
   );
   const [joining, setJoining] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [shareNotice, setShareNotice] = useState('');
   const [shareError, setShareError] = useState('');
   const [qrOpen, setQrOpen] = useState(false);
@@ -68,7 +68,7 @@ export function EventDetailsPage() {
   const eventUrl = typeof window !== 'undefined' ? window.location.href : '';
   const statusEnded = event ? Date.now() > new Date(event.endDate).getTime() : false;
   const eligible = event ? isBirthDateEligible(event, user?.birthDate) : false;
-  const alreadyJoined = event?.title !== null && event?.title !== undefined;
+  const alreadyJoined = submitted || (event?.title !== null && event?.title !== undefined);
   const canSignUp = hasRole('Student') && !statusEnded && eligible && !alreadyJoined;
 
   async function copyEventUrl() {
@@ -211,7 +211,7 @@ export function EventDetailsPage() {
         <SignUpModal
           event={event}
           onClose={() => setJoining(false)}
-          onDone={() => { setJoining(false); window.location.reload(); }}
+          onDone={() => { setJoining(false); setSubmitted(true); }}
         />
       )}
       {qrOpen && (

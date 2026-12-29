@@ -10,7 +10,7 @@ import { Alert, Button, Field, PageHeader, PasswordInput, errorText, Modal } fro
 
 export function AccountPage() {
   const { t } = useI18n();
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
@@ -148,7 +148,8 @@ export function AccountPage() {
         formDataObj.append('Grade', formData.grade);
       }
 
-      await usersApi.updateProfile(formDataObj);
+      const updatedUser = await usersApi.updateProfile(formDataObj);
+      updateUser(updatedUser);
 
       setNotice(t('account.profileUpdated'));
       setShowEditForm(false);
@@ -175,7 +176,8 @@ export function AccountPage() {
       const data = new FormData();
       data.append('ProfilePicture', file);
 
-      await usersApi.updateProfile(data);
+      const updatedUser = await usersApi.updateProfile(data);
+      updateUser(updatedUser);
 
       setPicturePreview(URL.createObjectURL(file));
       setNotice('Profile picture updated successfully.');

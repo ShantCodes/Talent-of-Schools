@@ -304,6 +304,8 @@ export const hy: Record<MessageKey, string> = {
   'eventDetails.completeProfile': 'Լրացնել պրոֆիլը',
   'eventDetails.ageEligibility': 'Տարիքային պահանջներ',
   'eventDetails.noDescription': 'Այս միջոցառման համար նկարագրութիւն չկայ։',
+  'eventDetails.readMore': 'Կարդալ աւելին',
+  'eventDetails.readLess': 'Ցոյց տալ աւելի քիչ',
   'eventDetails.alreadyRegistered': 'Դուք արդէն գրանցւել էք այս միջոցառմանը։',
   'eventDetails.registrationClosed': 'Գրանցումն աւարտւել է, քանի որ միջոցառումն աւարտւել է։',
   'eventDetails.ageIneligible': 'Ձեր ծննդեան թւականը չի համապատասխանում տարիքային պահանջներին կամ բացակայում է պրոֆիլից։',

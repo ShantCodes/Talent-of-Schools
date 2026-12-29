@@ -149,7 +149,7 @@ export function EventDetailsPage() {
             <div className="mt-6 rounded-xl bg-surface-muted p-4">
               <h2 className="text-sm font-semibold text-fg">{t('eventDetails.ageEligibility')}</h2>
               <p className="mt-1 text-sm text-fg-muted">
-                Birth date must be between {event.minBirthDate ? formatDate(event.minBirthDate) : t('eventDetails.anyDate')} and {event.maxBirthDate ? formatDate(event.maxBirthDate) : 'any date'}.
+                Birth date must be between {event.minBirthDate ? formatDate(event.minBirthDate) : t('eventDetails.anyDate')} and {event.maxBirthDate ? formatDate(event.maxBirthDate) : t('eventDetails.anyDate')}.
               </p>
             </div>
           )}
@@ -200,9 +200,9 @@ export function EventDetailsPage() {
                 <p className="mb-3 text-sm text-danger">{t('eventDetails.ageIneligible')}</p>
               ) : null}
               <Button className="w-full" disabled={!canSignUp} onClick={() => setJoining(true)}>
-                Sign up for this event
+                {t('eventDetails.signUp')}
               </Button>
-              {!profileComplete && canSignUp && <p className="mt-2 text-center text-xs text-danger">Please complete the missing profile fields.</p>}
+              {!profileComplete && canSignUp && <p className="mt-2 text-center text-xs text-danger">{t('eventDetails.profileIncomplete')}</p>}
             </div>
           )}
         </aside>

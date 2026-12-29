@@ -42,9 +42,23 @@ public class MediaService(
         if (folder == null)
             throw new AppException("Media folder not found.", 404);
 
-        var directory = !string.IsNullOrEmpty(folder.Path)
-            ? folder.Path
-            : folder.Name;
+        // Folder.Path includes the configured storage root (for example
+        // "storage/media/music"), while IFileStorage adds that root itself.
+        // Store paths relative to the root to avoid duplicating it.
+        var directory = folder.Name.ToLowerInvariant();
+        if (!string.IsNullOrWhiteSpace(folder.Path))
+        {
+            var configuredRoot = Path.GetFullPath(storageOptions.Value.RootPath);
+            var configuredFolderPath = Path.GetFullPath(folder.Path);
+            var relativeFolderPath = Path.GetRelativePath(configuredRoot, configuredFolderPath);
+
+            if (relativeFolderPath != "." &&
+                relativeFolderPath != ".." &&
+                !relativeFolderPath.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            {
+                directory = relativeFolderPath;
+            }
+        }
 
         Stream uploadContent = content;
         var uploadFileName = fileName;

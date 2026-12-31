@@ -189,7 +189,7 @@ export function SignUpModal({ event, onClose, onDone }: { event: EventItem; onCl
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!/^\\d+$/.test(grade) || Number(grade) <= 0) {
+    if (!/^\d+$/.test(grade) || Number(grade) <= 0) {
       setError('Please enter a valid numeric grade.');
       return;
     }

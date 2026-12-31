@@ -29,6 +29,7 @@ export type Participant = {
   email?: string | null;
   school: string | null;
   score: number | null;
+  birthDate: string | null;
 }
 
 export type ParticipantResult = {
@@ -74,11 +75,15 @@ export const participantsApi = {
     eventId: number,
     pageNumber = 1,
     pageSize = 10,
-    schoolIds: number[] = []
+    schoolIds: number[] = [],
+    search = '',
+    ageSort = 0
   ) => {
     const params = new URLSearchParams(paged(pageNumber, pageSize));
 
     schoolIds.forEach(id => params.append('schoolIds', String(id)));
+    if (search) params.set('search', search);
+    if (ageSort) params.set('ageSort', String(ageSort));
 
     return api<PagedResult<Participant>>(
       `/api/EventParticipant/event/${eventId}/details?${params.toString()}`

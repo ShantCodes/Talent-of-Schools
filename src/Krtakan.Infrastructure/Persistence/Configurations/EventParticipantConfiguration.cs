@@ -27,5 +27,10 @@ public class EventParticipantConfiguration : IEntityTypeConfiguration<EventParti
             .WithMany()
             .HasForeignKey(p => p.DocumentId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasOne(p => p.MusicSheet)
+            .WithMany()
+            .HasForeignKey(p => p.MusicSheetId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

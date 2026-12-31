@@ -124,7 +124,6 @@ public class UserService : IUserService
             user.BirthDate = dto.BirthDate;
             user.Email = dto.Email;
             user.SchoolId = dto.SchoolId;
-            user.Grade = dto.Grade;
             user.PhoneNumber = dto.PhoneNumber;
 
             if (dto.RoleIds != null)

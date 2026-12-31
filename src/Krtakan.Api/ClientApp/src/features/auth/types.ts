@@ -8,7 +8,6 @@ export type User = {
   roles: string[];
   schoolId?: number | null;
   schoolName?: string | null;
-  grade?: number | null;
   isApproved: boolean;
   phoneNumber: string | null;
   registerDate?: string;

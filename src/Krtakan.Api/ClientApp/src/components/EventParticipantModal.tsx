@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Search, UserPlus, X } from 'lucide-react';
 import type { User } from '../features/auth/types';
-import { eventsApi, participantsApi, usersApi } from '../lib/endpoints';
+import { eventsApi, findById, participantsApi, usersApi } from '../lib/endpoints';
+import type { EventItem } from '../lib/endpoints';
 import { SearchInput } from './SearchInput';
 import { errorText } from './ui';
 
@@ -24,6 +25,9 @@ export function AddEventParticipantModal({
     const [title, setTitle] = useState('');
     const [author, setAuthor] = useState('');
     const [file, setFile] = useState<File | null>(null);
+    const [musicSheet, setMusicSheet] = useState<File | null>(null);
+    const [grade, setGrade] = useState('');
+    const [event, setEvent] = useState<EventItem | null>(null);
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
@@ -32,6 +36,10 @@ export function AddEventParticipantModal({
         setQuery(value);
         setSelectedUser(null);
     }, []);
+
+    useEffect(() => {
+        findById(eventsApi.list, eventId).then(setEvent).catch(e => setError(errorText(e)));
+    }, [eventId]);
 
     useEffect(() => {
         if (!query) {
@@ -70,14 +78,29 @@ export function AddEventParticipantModal({
             return;
         }
 
+        if (!/^\\d+$/.test(grade) || Number(grade) <= 0) {
+            setError('Please enter a valid numeric grade.');
+            return;
+        }
+        if (event?.isOnline && (!file || !file.name.toLowerCase().endsWith('.mp4'))) {
+            setError('Online competitions require an MP4 video.');
+            return;
+        }
+        if (event?.isOnline && (!musicSheet || !['.jpg', '.jpeg', '.png'].includes(musicSheet.name.slice(musicSheet.name.lastIndexOf('.')).toLowerCase()))) {
+            setError('Online competitions require a JPG, JPEG, or PNG music sheet.');
+            return;
+        }
+
         const formData = new FormData();
         formData.append('Title', title);
         formData.append('Author', author);
         formData.append('EventId', String(eventId));
+        formData.append('Grade', grade);
 
         if (file) {
             formData.append('File', file);
         }
+        if (musicSheet) formData.append('MusicSheet', musicSheet);
 
         setSaving(true);
         setError('');
@@ -168,6 +191,11 @@ export function AddEventParticipantModal({
                     )}
 
                     <div>
+                        <label className="mb-1 block text-sm font-medium">Grade</label>
+                        <input type="number" min="1" step="1" inputMode="numeric" required value={grade} onChange={e => setGrade(e.target.value)} className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm" />
+                    </div>
+
+                    <div>
                         <label className="mb-1 block text-sm font-medium">Title</label>
                         <input
                             required
@@ -191,14 +219,17 @@ export function AddEventParticipantModal({
 
                     <div>
                         <label className="mb-1 block text-sm font-medium">
-                            Document (optional)
+                            {event?.isOnline ? 'Competition video (MP4)' : 'Document (optional)'}
                         </label>
                         <input
                             type="file"
+                            accept={event?.isOnline ? 'video/mp4,.mp4' : '.mp3,.jpg,.jpeg,.png'}
+                            required={!!event?.isOnline}
                             onChange={e => setFile(e.target.files?.[0] ?? null)}
                             className="w-full text-sm"
                         />
                     </div>
+                    {event?.isOnline && <div><label className="mb-1 block text-sm font-medium">Music sheet (JPG, JPEG, or PNG)</label><input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" required onChange={e => setMusicSheet(e.target.files?.[0] ?? null)} className="w-full text-sm" /></div>}
 
                     {error && (
                         <p className="text-sm text-danger">{error}</p>

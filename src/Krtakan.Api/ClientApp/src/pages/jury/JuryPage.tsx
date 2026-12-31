@@ -224,7 +224,7 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <SearchInput
           onSearch={setSearch}
-          placeholder="Search users..."
+          placeholder="Search competitors..."
           className="w-full sm:w-auto sm:mr-auto"
         />
         <Button

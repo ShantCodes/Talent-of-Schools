@@ -71,6 +71,12 @@ namespace Krtakan.Infrastructure.Persistence.Migrations
                     b.Property<int?>("DocumentId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("Grade")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MusicSheetId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("EventId")
                         .HasColumnType("INTEGER");
 
@@ -84,6 +90,8 @@ namespace Krtakan.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("DocumentId");
+
+                    b.HasIndex("MusicSheetId");
 
                     b.HasIndex("EventId");
 
@@ -374,9 +382,6 @@ namespace Krtakan.Infrastructure.Persistence.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("TEXT");
 
-                    b.Property<int?>("Grade")
-                        .HasColumnType("INTEGER");
-
                     b.Property<bool>("IsApproved")
                         .HasColumnType("INTEGER");
 
@@ -443,6 +448,11 @@ namespace Krtakan.Infrastructure.Persistence.Migrations
                         .HasForeignKey("DocumentId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Krtakan.Domain.Entities.Media", "MusicSheet")
+                        .WithMany()
+                        .HasForeignKey("MusicSheetId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Krtakan.Domain.Entities.Event", "Event")
                         .WithMany()
                         .HasForeignKey("EventId")
@@ -456,6 +466,8 @@ namespace Krtakan.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Document");
+
+                    b.Navigation("MusicSheet");
 
                     b.Navigation("Event");
 

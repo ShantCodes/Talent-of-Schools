@@ -64,6 +64,7 @@ public class EventParticipantRepository(AppDbContext context) : EfRepository<Eve
                 .ThenInclude(u => u.School)
             .Include(p => p.Scorings.Where(s => s.JurorId == jurorId));
 
+        IOrderedQueryable<EventParticipant> orderedQuery;
         if (schoolIds is { Count: > 0 })
         {
             var parameter = Expression.Parameter(typeof(EventParticipant), "p");
@@ -85,31 +86,44 @@ public class EventParticipantRepository(AppDbContext context) : EfRepository<Eve
 
             var prioritySelector = Expression.Lambda<Func<EventParticipant, int>>(
                 priorityExpression, parameter);
-            query = query.OrderBy(prioritySelector);
-        }
+            orderedQuery = query.OrderBy(prioritySelector);
 
-        // BirthDate descending means youngest first; ascending means oldest first.
-        // Participants without a birth date always remain at the end.
-        if (ageSort == 1)
+            if (ageSort == 1)
+            {
+                orderedQuery = orderedQuery
+                    .ThenBy(p => p.User.BirthDate == null)
+                    .ThenByDescending(p => p.User.BirthDate);
+            }
+            else if (ageSort == 2)
+            {
+                orderedQuery = orderedQuery
+                    .ThenBy(p => p.User.BirthDate == null)
+                    .ThenBy(p => p.User.BirthDate);
+            }
+
+            orderedQuery = orderedQuery.ThenBy(p => p.Id);
+        }
+        else if (ageSort == 1)
         {
-            query = schoolIds is { Count: > 0 }
-                ? query.ThenBy(p => p.User.BirthDate == null).ThenByDescending(p => p.User.BirthDate).ThenBy(p => p.Id)
-                : query.OrderBy(p => p.User.BirthDate == null).ThenByDescending(p => p.User.BirthDate).ThenBy(p => p.Id);
+            // Newer birth dates are younger; missing birth dates remain last.
+            orderedQuery = query
+                .OrderBy(p => p.User.BirthDate == null)
+                .ThenByDescending(p => p.User.BirthDate)
+                .ThenBy(p => p.Id);
         }
         else if (ageSort == 2)
         {
-            query = schoolIds is { Count: > 0 }
-                ? query.ThenBy(p => p.User.BirthDate == null).ThenBy(p => p.User.BirthDate).ThenBy(p => p.Id)
-                : query.OrderBy(p => p.User.BirthDate == null).ThenBy(p => p.User.BirthDate).ThenBy(p => p.Id);
+            orderedQuery = query
+                .OrderBy(p => p.User.BirthDate == null)
+                .ThenBy(p => p.User.BirthDate)
+                .ThenBy(p => p.Id);
         }
         else
         {
-            query = schoolIds is { Count: > 0 }
-                ? query.ThenBy(p => p.Id)
-                : query.OrderBy(p => p.Id);
+            orderedQuery = query.OrderBy(p => p.Id);
         }
 
-        var items = await query
+        var items = await orderedQuery
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);

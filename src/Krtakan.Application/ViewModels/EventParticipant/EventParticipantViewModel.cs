@@ -17,4 +17,5 @@ public record EventParticipantViewModel(
     public int? ProfilePictureMediaId {get; set;}
     public string School {get; set;} = string.Empty;
     public decimal? Score { get; init; }
+    public DateOnly? BirthDate { get; init; }
 };

@@ -86,6 +86,10 @@ export function AddEventParticipantModal({
             setError('Online competitions require an MP4 video.');
             return;
         }
+        if (event && !event.isOnline && file && !['.mp3', '.jpg', '.jpeg', '.png'].includes(file.name.slice(file.name.lastIndexOf('.')).toLowerCase())) {
+            setError('Offline submissions support only MP3, JPG, JPEG, and PNG files.');
+            return;
+        }
         if (event?.isOnline && (!musicSheet || !['.jpg', '.jpeg', '.png'].includes(musicSheet.name.slice(musicSheet.name.lastIndexOf('.')).toLowerCase()))) {
             setError('Online competitions require a JPG, JPEG, or PNG music sheet.');
             return;
@@ -247,7 +251,7 @@ export function AddEventParticipantModal({
 
                         <button
                             type="submit"
-                            disabled={saving || !selectedUser || !title.trim() || !author.trim()}
+                            disabled={saving || !event || !selectedUser || !title.trim() || !author.trim() || !grade.trim()}
                             className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm text-white disabled:opacity-50"
                         >
                             <UserPlus size={16} />

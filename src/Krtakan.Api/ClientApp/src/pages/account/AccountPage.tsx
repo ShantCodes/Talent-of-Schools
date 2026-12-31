@@ -27,7 +27,6 @@ export function AccountPage() {
     lastName: '',
     birthDate: '',
     schoolId: '',
-    grade: '',
     email: '',
     phoneNumber: '',
   });
@@ -78,7 +77,6 @@ export function AccountPage() {
           ? user.birthDate.split('T')[0]
           : '',
         schoolId: user.schoolId?.toString() ?? '',
-        grade: user.grade?.toString() ?? '',
         email: user.email ?? '',
         phoneNumber: user.phoneNumber ?? '',
       });
@@ -101,9 +99,7 @@ export function AccountPage() {
       const isPhoneEmpty = !user.phoneNumber || user.phoneNumber.trim() === '';
       const isBirthDateEmpty = !user.birthDate || user.birthDate.trim() === '';
       const isSchoolEmpty = user.schoolId === null || user.schoolId === undefined;
-      const isGradeEmpty = user.grade === null || user.grade === undefined;
-
-      if (isNameEmpty || isLastNameEmpty || isEmailEmpty || isPhoneEmpty || isBirthDateEmpty || isSchoolEmpty || isGradeEmpty) {
+      if (isNameEmpty || isLastNameEmpty || isEmailEmpty || isPhoneEmpty || isBirthDateEmpty || isSchoolEmpty) {
         setShowEditForm(true);
       }
     }
@@ -143,9 +139,6 @@ export function AccountPage() {
       }
       if (formData.schoolId) {
         formDataObj.append('SchoolId', formData.schoolId);
-      }
-      if (formData.grade) {
-        formDataObj.append('Grade', formData.grade);
       }
 
       const updatedUser = await usersApi.updateProfile(formDataObj);
@@ -245,7 +238,6 @@ export function AccountPage() {
           <dt className="text-fg-subtle">{t('common.phone')}</dt><dd className="break-all">{user.phoneNumber}</dd>
           <dt className="text-fg-subtle">{t('common.birthDate')}</dt><dd className="break-all">{user.birthDate}</dd>
           <dt className="text-fg-subtle">{t('common.school')}</dt><dd className="break-all">{user.schoolName ?? '—'}</dd>
-          <dt className="text-fg-subtle">{t('common.grade')}</dt><dd className="break-all">{user.grade ?? '—'}</dd>
           <dt className="text-fg-subtle">{t('common.roles')}</dt><dd className="break-all">{user.roles.length > 0 ? roleList(user.roles) : '—'}</dd>
         </dl>
 
@@ -324,15 +316,6 @@ export function AccountPage() {
                   </option>
                 ))}
               </select>
-            </Field>
-            <Field label={t('common.grade')}>
-              <input
-                type="number"
-                value={formData.grade}
-                onChange={(e) => setFormData({ ...formData, grade: e.target.value })}
-                className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-fg"
-                required
-              />
             </Field>
             <Button disabled={busy} icon={busy ? LoaderCircle : Save}>
               {busy ? t('common.saving') : t('common.updateProfile')}

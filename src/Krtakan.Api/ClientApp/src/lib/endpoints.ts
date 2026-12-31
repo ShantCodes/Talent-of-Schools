@@ -25,6 +25,8 @@ export type Participant = {
   userId: number;
   eventId: number;
   documentId: number | null;
+  grade: number | null;
+  musicSheetId: number | null;
   fullName?: string | null;
   email?: string | null;
   school: string | null;
@@ -89,12 +91,14 @@ export const participantsApi = {
       `/api/EventParticipant/event/${eventId}/details?${params.toString()}`
     );
   },
-  signUp: (eventId: number, title: string, author: string, file?: File | null, onProgress?: (percent: number) => void) => {
+  signUp: (eventId: number, title: string, author: string, grade: number, file?: File | null, musicSheet?: File | null, onProgress?: (percent: number) => void) => {
     const form = new FormData()
     form.append('Title', title)
     form.append('Author', author)
     form.append('EventId', String(eventId))
+    form.append('Grade', String(grade))
     if (file) form.append('File', file)
+    if (musicSheet) form.append('MusicSheet', musicSheet)
     return onProgress
       ? uploadWithProgress<Participant>('/api/EventParticipant/signup', form, onProgress)
       : api<Participant>('/api/EventParticipant/signup', { method: 'POST', body: form })

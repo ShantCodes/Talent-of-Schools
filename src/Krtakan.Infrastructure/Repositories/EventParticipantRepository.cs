@@ -40,10 +40,22 @@ public class EventParticipantRepository(AppDbContext context) : EfRepository<Eve
         int pageNumber,
         int pageSize,
         List<int>? schoolIds,
+        string? search,
+        int ageSort,
         CancellationToken cancellationToken = default)
     {
         var baseQuery = Set.AsNoTracking()
             .Where(p => p.EventId == eventId);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            baseQuery = baseQuery.Where(p =>
+                p.User.Name.Contains(term) ||
+                p.User.LastName.Contains(term) ||
+                p.User.Email.Contains(term) ||
+                p.User.PhoneNumber.Contains(term));
+        }
 
         var totalCount = await baseQuery.CountAsync(cancellationToken);
 
@@ -54,17 +66,9 @@ public class EventParticipantRepository(AppDbContext context) : EfRepository<Eve
 
         if (schoolIds is { Count: > 0 })
         {
-            var parameter = Expression.Parameter(
-                typeof(EventParticipant), "p");
-
-            var user = Expression.Property(
-                parameter,
-                nameof(EventParticipant.User));
-
-            var schoolId = Expression.Property(
-                user,
-                nameof(User.SchoolId));
-
+            var parameter = Expression.Parameter(typeof(EventParticipant), "p");
+            var user = Expression.Property(parameter, nameof(EventParticipant.User));
+            var schoolId = Expression.Property(user, nameof(User.SchoolId));
             Expression priorityExpression = Expression.Constant(int.MaxValue);
 
             for (int i = schoolIds.Count - 1; i >= 0; i--)
@@ -72,29 +76,41 @@ public class EventParticipantRepository(AppDbContext context) : EfRepository<Eve
                 var schoolIdValue = Expression.Convert(
                     Expression.Constant(schoolIds[i]),
                     schoolId.Type);
-
-                var condition = Expression.Equal(
-                    schoolId,
-                    schoolIdValue);
-
+                var condition = Expression.Equal(schoolId, schoolIdValue);
                 priorityExpression = Expression.Condition(
                     condition,
                     Expression.Constant(i),
                     priorityExpression);
             }
 
-            var prioritySelector =
-                Expression.Lambda<Func<EventParticipant, int>>(
-                    priorityExpression,
-                    parameter);
+            var prioritySelector = Expression.Lambda<Func<EventParticipant, int>>(
+                priorityExpression, parameter);
+            query = query.OrderBy(prioritySelector);
+        }
 
+        // BirthDate descending means youngest first; ascending means oldest first.
+        // Participants without a birth date always remain at the end.
+        if (ageSort == 1)
+        {
             query = query
-                .OrderBy(prioritySelector)
+                .ThenBy(p => p.User.BirthDate == null)
+                .ThenByDescending(p => p.User.BirthDate)
                 .ThenBy(p => p.Id);
+        }
+        else if (ageSort == 2)
+        {
+            query = query
+                .ThenBy(p => p.User.BirthDate == null)
+                .ThenBy(p => p.User.BirthDate)
+                .ThenBy(p => p.Id);
+        }
+        else if (schoolIds is not { Count: > 0 })
+        {
+            query = query.OrderBy(p => p.Id);
         }
         else
         {
-            query = query.OrderBy(p => p.Id);
+            query = query.ThenBy(p => p.Id);
         }
 
         var items = await query
@@ -108,7 +124,6 @@ public class EventParticipantRepository(AppDbContext context) : EfRepository<Eve
             pageNumber,
             pageSize);
     }
-
 
 
     public async Task<List<EventParticipant>> GetParticipantsWithUserDetailsByIdsAsync(

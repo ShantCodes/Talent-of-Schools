@@ -15,6 +15,8 @@ public interface IEventParticipantRepository : IRepository<EventParticipant>
         int pageNumber,
         int pageSize,
         List<int>? schoolIds,
+        string? search,
+        int ageSort,
         CancellationToken cancellationToken = default);
     Task<List<EventParticipant>> GetParticipantsWithUserDetailsByIdsAsync(
     IEnumerable<int> participantIds,

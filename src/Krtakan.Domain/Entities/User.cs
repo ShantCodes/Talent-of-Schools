@@ -20,8 +20,6 @@ public class User : BaseEntity
 
     public School? School { get; set; }
 
-    public int? Grade { get; set; }
-
     public bool IsApproved { get; set; }
 
     public int? ProfilePictureMediaId { get; set; }

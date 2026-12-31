@@ -8,6 +8,7 @@ public class EventsViewModels
         public required string Author { get; set; }
         public required int EventId { get; set; }
         public IFormFile? File { get; set; }
+        [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
         public int Grade { get; set; }
         public IFormFile? MusicSheet { get; set; }
     }

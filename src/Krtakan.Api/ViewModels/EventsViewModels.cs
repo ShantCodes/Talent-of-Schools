@@ -15,5 +15,8 @@ public class EventsViewModels
         public required int PageNumber { get; set; }
         public required int PageSize { get; set; }
         public List<int>? SchoolIds { get; set; }
+        public string? Search { get; set; }
+        // 0 = none, 1 = youngest to oldest, 2 = oldest to youngest.
+        public int AgeSort { get; set; }
     }
 }

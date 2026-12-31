@@ -38,8 +38,15 @@ public class EventParticipantService(
             throw new AppException("Online competitions require an MP4 or WebM video submission.", 400);
         }
 
-        if (existingEvent.IsOnline && string.IsNullOrWhiteSpace(request.FileName))
-            throw new AppException("A video submission is required for this online competition.", 400);
+        if (request.Grade <= 0)
+            throw new AppException("Grade must be a positive number.", 400);
+
+        var sheetExtension = Path.GetExtension(request.MusicSheetFileName);
+        var allowedSheetExtensions = new[] { ".jpg", ".jpeg", ".png" };
+        if (existingEvent.IsOnline && (request.MusicSheetStream == null || !allowedSheetExtensions.Contains(sheetExtension, StringComparer.OrdinalIgnoreCase)))
+            throw new AppException("Online competitions require a JPG, JPEG, or PNG music sheet.", 400);
+        if (!existingEvent.IsOnline && request.MusicSheetStream != null)
+            throw new AppException("Offline competitions do not accept a separate music sheet.", 400);
 
         var offlineAllowedExtensions = new[]
         {
@@ -62,6 +69,7 @@ public class EventParticipantService(
         //         $"User {request.UserId} is already a participant of event {request.EventId}.");
         // }
         int? documentId = request.DocumentId;
+        int? musicSheetId = null;
 
         if (request.FileStream != null && !string.IsNullOrEmpty(request.FileName))
         {
@@ -86,13 +94,32 @@ public class EventParticipantService(
             documentId = media.Id;
         }
 
+        if (existingEvent.IsOnline && request.MusicSheetStream != null && !string.IsNullOrWhiteSpace(request.MusicSheetFileName))
+        {
+            var sheetFormatId = sheetExtension.ToLowerInvariant() switch
+            {
+                ".jpg" => 3,
+                ".jpeg" => 4,
+                ".png" => 5,
+                _ => throw new AppException("Unsupported music sheet format.", 400)
+            };
+            var musicFolders = await mediaFolderRepository.ListAsync(folder => folder.Name == "Music", 1, 1, cancellationToken);
+            var musicFolder = musicFolders.Items.FirstOrDefault();
+            if (musicFolder == null)
+                throw new AppException("The Music media folder is not configured.", 500);
+            var sheetMedia = await mediaService.UploadMediaAsync(request.MusicSheetStream, request.MusicSheetFileName, musicFolder.Id, sheetFormatId, cancellationToken);
+            musicSheetId = sheetMedia.Id;
+        }
+
         var participant = new EventParticipant
         {
             Title = request.Title,
             Author = request.Author,
             UserId = request.UserId,
             EventId = request.EventId,
-            DocumentId = documentId
+            DocumentId = documentId,
+            Grade = request.Grade,
+            MusicSheetId = musicSheetId
         };
 
         await eventParticipantRepository.AddAsync(participant, cancellationToken);

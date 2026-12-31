@@ -63,7 +63,7 @@ export function EventParticipantsPage() {
       <Alert message={notice} kind="success" onClose={() => setNotice('')} />
 
       <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold"><UsersRound className="h-5 w-5" aria-hidden />{t('participants.heading')}</h2>
-      <Table headers={[t('common.profilePicture'), t('common.title'), t('common.author'), t('common.student'), t('common.document'), '']} empty={!loading && items.length === 0}>
+      <Table headers={[t('common.profilePicture'), t('common.title'), t('common.author'), t('common.student'), 'Grade', t('common.document'), ...(event?.isOnline ? ['Music sheet'] : []), '']} empty={!loading && items.length === 0}>
         {items.map(participant => (
           <tr key={participant.id}>
             <td className={cell}>
@@ -82,6 +82,7 @@ export function EventParticipantsPage() {
               <div>{studentName(participant)}</div>
               <div className="text-xs text-fg-subtle">{participant.email}</div>
             </td>
+            <td className={cell}>{participant.grade ?? '—'}</td>
             <td className={cell}>
               {participant.documentId
                 ? !event
@@ -91,6 +92,7 @@ export function EventParticipantsPage() {
                     : <ImagePreview mediaId={participant.documentId} />
                 : <span className="text-fg-subtle">—</span>}
             </td>
+            {event?.isOnline && <td className={cell}>{participant.musicSheetId ? <ImagePreview mediaId={participant.musicSheetId} /> : <span className="text-fg-subtle">—</span>}</td>}
             <td className={`${cell} text-end`}>
               <Button small variant="danger" icon={Trash2} onClick={() => remove(participant)}>{t('common.remove')}</Button>
             </td>

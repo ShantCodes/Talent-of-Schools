@@ -18,4 +18,6 @@ public record EventParticipantViewModel(
     public string School {get; set;} = string.Empty;
     public decimal? Score { get; init; }
     public DateOnly? BirthDate { get; init; }
+    public int? Grade { get; init; }
+    public int? MusicSheetId { get; init; }
 };

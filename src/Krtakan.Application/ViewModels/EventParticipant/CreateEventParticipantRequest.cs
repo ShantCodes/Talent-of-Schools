@@ -10,5 +10,8 @@ public record CreateEventParticipantRequest(
     [Required] int EventId,
     int? DocumentId = null,
     Stream? FileStream = null,
-    string? FileName = null
+    string? FileName = null,
+    int Grade = 0,
+    Stream? MusicSheetStream = null,
+    string? MusicSheetFileName = null
 );

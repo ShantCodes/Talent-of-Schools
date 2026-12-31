@@ -78,7 +78,7 @@ export function AddEventParticipantModal({
             return;
         }
 
-        if (!/^\\d+$/.test(grade) || Number(grade) <= 0) {
+        if (!/^\d+$/.test(grade) || Number(grade) <= 0) {
             setError('Please enter a valid numeric grade.');
             return;
         }

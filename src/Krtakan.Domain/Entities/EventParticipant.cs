@@ -12,6 +12,9 @@ public class EventParticipant : BaseEntity
     public Event Event { get; set; } = null!;
     public int? DocumentId { get; set; }
     public Media? Document { get; set; }
+    public int? Grade { get; set; }
+    public int? MusicSheetId { get; set; }
+    public Media? MusicSheet { get; set; }
     public string? Title { get; set; }
     public string? Author { get; set; }
     public ICollection<Scoring> Scorings { get; set; } = new List<Scoring>();

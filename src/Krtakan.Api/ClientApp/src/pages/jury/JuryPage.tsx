@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CircleCheck, LoaderCircle, Star, Trophy, Printer, Filter, X, Pencil } from 'lucide-react';
+import { CircleCheck, LoaderCircle, Star, Trophy, Printer, Filter, X, Pencil, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
 import { eventsApi, participantsApi, schoolsApi, scoringApi } from '../../lib/endpoints';
 import type { EventItem, Participant } from '../../lib/endpoints';
 import { api, apiUrl, downloadMedia } from '../../lib/api';
@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n/I18nContext';
 import { Alert, Button, PageHeader, Pagination, Table, cell, errorText, selectClass, usePaged } from '../../components/ui';
 import { StarRating } from '../../components/StarRating';
 import { UserAvatar } from '../../components/Avatar';
+import { SearchInput } from '../../components/SearchInput';
 import { ImagePreview } from '../../components/ImagePreview';
 import type { ParticipantResult } from '../../lib/endpoints';
 import type { School } from '../../features/auth/types';
@@ -52,6 +53,8 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
 
   const [draftSchoolIds, setDraftSchoolIds] = useState<number[]>([]);
   const [appliedSchoolIds, setAppliedSchoolIds] = useState<number[]>([]);
+  const [search, setSearch] = useState('');
+  const [ageSort, setAgeSort] = useState<0 | 1 | 2>(0);
 
 
   const { t } = useI18n();
@@ -59,9 +62,13 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
   const { items, page, loading, error, setError, setPageNumber } =
     usePaged(
       (pageNumber: number) =>
-        participantsApi.byEvent(eventId, pageNumber, 10, appliedSchoolIds),
-      [eventId, appliedSchoolIds]
+        participantsApi.byEvent(eventId, pageNumber, 10, appliedSchoolIds, search, ageSort),
+      [eventId, appliedSchoolIds, search, ageSort]
     );
+
+  useEffect(() => {
+    setPageNumber(1);
+  }, [search, ageSort, setPageNumber]);
 
   useEffect(() => {
     if (!showFilterModal) return;
@@ -105,7 +112,9 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
         eventId,
         1,
         10000,
-        appliedSchoolIds
+        appliedSchoolIds,
+        search,
+        ageSort
       );
 
       if (!result.items?.length) {
@@ -212,7 +221,12 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
   return (
     <>
       <Alert message={error} onClose={() => setError('')} />
-      <div className="mb-4 flex flex-wrap justify-end gap-2">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <SearchInput
+          onSearch={setSearch}
+          placeholder="Search users..."
+          className="w-full sm:w-auto sm:mr-auto"
+        />
         <Button
           icon={Printer}
           variant="secondary"
@@ -229,6 +243,14 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
         >
           Sort by School
           {appliedSchoolIds.length > 0 && ` (${appliedSchoolIds.length})`}
+        </Button>
+        <Button
+          icon={ageSort === 1 ? ArrowUp : ageSort === 2 ? ArrowDown : ArrowUpDown}
+          variant="secondary"
+          title={ageSort === 0 ? 'Age sorting off' : ageSort === 1 ? 'Sort youngest to oldest' : 'Sort oldest to youngest'}
+          onClick={() => setAgeSort(current => (current === 2 ? 0 : (current + 1) as 1 | 2))}
+        >
+          {ageSort === 0 ? 'Sort by Age' : ageSort === 1 ? 'Young to Old' : 'Old to Young'}
         </Button>
       </div>
 

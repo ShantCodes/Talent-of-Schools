@@ -18,6 +18,8 @@ public interface IEventParticipantService
         int pageNumber,
         int pageSize,
         List<int>? schoolIds,
+        string? search,
+        int ageSort,
         CancellationToken cancellationToken = default);
     Task<bool> DeleteEventParticipantAsync(int id, System.Threading.CancellationToken cancellationToken = default);
     Task<bool> UpdateEventParticipantAsync(int id, UpdateEventParticipantRequest request, int currentUserId, System.Threading.CancellationToken cancellationToken = default);

@@ -92,25 +92,21 @@ public class EventParticipantRepository(AppDbContext context) : EfRepository<Eve
         // Participants without a birth date always remain at the end.
         if (ageSort == 1)
         {
-            query = query
-                .ThenBy(p => p.User.BirthDate == null)
-                .ThenByDescending(p => p.User.BirthDate)
-                .ThenBy(p => p.Id);
+            query = schoolIds is { Count: > 0 }
+                ? query.ThenBy(p => p.User.BirthDate == null).ThenByDescending(p => p.User.BirthDate).ThenBy(p => p.Id)
+                : query.OrderBy(p => p.User.BirthDate == null).ThenByDescending(p => p.User.BirthDate).ThenBy(p => p.Id);
         }
         else if (ageSort == 2)
         {
-            query = query
-                .ThenBy(p => p.User.BirthDate == null)
-                .ThenBy(p => p.User.BirthDate)
-                .ThenBy(p => p.Id);
-        }
-        else if (schoolIds is not { Count: > 0 })
-        {
-            query = query.OrderBy(p => p.Id);
+            query = schoolIds is { Count: > 0 }
+                ? query.ThenBy(p => p.User.BirthDate == null).ThenBy(p => p.User.BirthDate).ThenBy(p => p.Id)
+                : query.OrderBy(p => p.User.BirthDate == null).ThenBy(p => p.User.BirthDate).ThenBy(p => p.Id);
         }
         else
         {
-            query = query.ThenBy(p => p.Id);
+            query = schoolIds is { Count: > 0 }
+                ? query.ThenBy(p => p.Id)
+                : query.OrderBy(p => p.Id);
         }
 
         var items = await query

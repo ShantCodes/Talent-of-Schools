@@ -8,6 +8,8 @@ public class EventsViewModels
         public required string Author { get; set; }
         public required int EventId { get; set; }
         public IFormFile? File { get; set; }
+        public int Grade { get; set; }
+        public IFormFile? MusicSheet { get; set; }
     }
 
     public class GetParticipantsDetailsRequest

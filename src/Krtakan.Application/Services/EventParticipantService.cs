@@ -113,10 +113,12 @@ public class EventParticipantService(
         int pageNumber,
         int pageSize,
         List<int>? schoolIds,
+        string? search,
+        int ageSort,
         CancellationToken cancellationToken = default)
     {
         var pagedResult = await eventParticipantRepository.GetParticipantsWithUserDetailsAsync(
-            eventId, jurorId, pageNumber, pageSize, schoolIds, cancellationToken);
+            eventId, jurorId, pageNumber, pageSize, schoolIds, search, ageSort, cancellationToken);
 
         return mapper.Map<PagedResult<EventParticipantViewModel>>(pagedResult);
     }

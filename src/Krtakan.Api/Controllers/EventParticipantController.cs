@@ -34,7 +34,9 @@ public class EventParticipantController(
         eventId,
         request.PageNumber,
         request.PageSize,
-        request.SchoolIds);
+        request.SchoolIds,
+        request.Search,
+        request.AgeSort);
         return Ok(result);
     }
 

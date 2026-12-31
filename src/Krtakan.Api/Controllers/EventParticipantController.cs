@@ -53,7 +53,10 @@ public class EventParticipantController(
             request.EventId,
             null,
             request.File != null ? request.File.OpenReadStream() : null,
-            request.File?.FileName
+            request.File?.FileName,
+            request.Grade,
+            request.MusicSheet != null ? request.MusicSheet.OpenReadStream() : null,
+            request.MusicSheet?.FileName
         );
 
         var result = await eventParticipantService.CreateEventParticipantAsync(createRequest, userId);
@@ -117,7 +120,10 @@ public class EventParticipantController(
             request.EventId,
             null,
             request.File != null ? request.File.OpenReadStream() : null,
-            request.File?.FileName
+            request.File?.FileName,
+            request.Grade,
+            request.MusicSheet != null ? request.MusicSheet.OpenReadStream() : null,
+            request.MusicSheet?.FileName
         );
 
         var result = await eventParticipantService.CreateEventParticipantAsync(createRequest, userId);

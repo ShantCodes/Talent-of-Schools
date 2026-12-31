@@ -37,6 +37,7 @@ public class EventProfile : Profile
                         opt => opt.MapFrom(src => src.Scorings
                         .Select(s => (decimal?)s.Score)
                         .FirstOrDefault()))
-            .ForMember(s => s.School, opt => opt.MapFrom(src => src.User.School.Name));
+            .ForMember(s => s.School, opt => opt.MapFrom(src => src.User.School.Name))
+            .ForMember(s => s.BirthDate, opt => opt.MapFrom(src => src.User.BirthDate));
     }
 }

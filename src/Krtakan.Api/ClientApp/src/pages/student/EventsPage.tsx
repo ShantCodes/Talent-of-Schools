@@ -180,6 +180,8 @@ export function SignUpModal({ event, onClose, onDone }: { event: EventItem; onCl
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [musicSheet, setMusicSheet] = useState<File | null>(null);
+  const [grade, setGrade] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -187,8 +189,16 @@ export function SignUpModal({ event, onClose, onDone }: { event: EventItem; onCl
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (!/^\\d+$/.test(grade) || Number(grade) <= 0) {
+      setError('Please enter a valid numeric grade.');
+      return;
+    }
     if (event.isOnline && (!file || !file.name.toLowerCase().endsWith('.mp4'))) {
       setError('Online competitions require an MP4 video.');
+      return;
+    }
+    if (event.isOnline && (!musicSheet || !['.jpg', '.jpeg', '.png'].includes(musicSheet.name.slice(musicSheet.name.lastIndexOf('.')).toLowerCase()))) {
+      setError('Online competitions require a JPG, JPEG, or PNG music sheet.');
       return;
     }
     if (!event.isOnline && file && !['.mp3', '.jpg', '.jpeg', '.png'].includes(file.name.slice(file.name.lastIndexOf('.')).toLowerCase())) {
@@ -200,7 +210,7 @@ export function SignUpModal({ event, onClose, onDone }: { event: EventItem; onCl
       const submissionFile = event.isOnline && file
         ? await compressVideoInBrowser(file, setCompressionProgress)
         : file;
-      await participantsApi.signUp(event.id, title.trim(), author.trim(), submissionFile, setUploadProgress);
+      await participantsApi.signUp(event.id, title.trim(), author.trim(), Number(grade), submissionFile, musicSheet, setUploadProgress);
       onDone();
     } catch (err) {
       setError(errorText(err));
@@ -215,12 +225,14 @@ export function SignUpModal({ event, onClose, onDone }: { event: EventItem; onCl
         <Alert message={error} />
         <Field label={t('studentEvents.workTitle')}><input value={title} onChange={e => setTitle(e.target.value)} required maxLength={255} /></Field>
         <Field label={t('common.author')}><input value={author} onChange={e => setAuthor(e.target.value)} required maxLength={100} /></Field>
+        <Field label="Grade"><input type="number" min="1" step="1" inputMode="numeric" value={grade} onChange={e => setGrade(e.target.value)} required /></Field>
         <Field label={event.isOnline ? 'Competition video (MP4)' : t('studentEvents.file')}>
           <input type="file" accept={event.isOnline ? 'video/mp4,.mp4' : '.mp3,.jpg,.jpeg,.png'} required={event.isOnline} onChange={e => setFile(e.target.files?.[0] ?? null)} className="!p-1.5 text-sm" />
           {event.isOnline
             ? <p className="mt-1 text-xs text-fg-muted">Your MP4 is compressed in this browser before upload. Keep this page open while it is processing.</p>
             : <p className="mt-1 text-xs text-fg-muted">Supported formats: MP3, JPG, JPEG, and PNG.</p>}
         </Field>
+        {event.isOnline && <Field label="Music sheet (JPG, JPEG, or PNG)"><input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" required onChange={e => setMusicSheet(e.target.files?.[0] ?? null)} className="!p-1.5 text-sm" /></Field>}
         {busy && event.isOnline && compressionProgress < 100 && <div className="space-y-1" aria-live="polite">
           <div className="flex justify-between text-xs text-fg-muted"><span>Compressing video in your browser…</span><span>{compressionProgress}%</span></div>
           <div className="h-2 overflow-hidden rounded-full bg-surface-muted"><div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${compressionProgress}%` }} /></div>

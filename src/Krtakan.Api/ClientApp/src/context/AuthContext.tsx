@@ -38,9 +38,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const isPhoneEmpty = !user.phoneNumber || user.phoneNumber.trim() === '';
     const isBirthDateEmpty = !user.birthDate || user.birthDate.trim() === '';
     const isSchoolEmpty = user.schoolId === null || user.schoolId === undefined;
-    const isGradeEmpty = user.grade === null || user.grade === undefined;
-
-    return isNameEmpty || isLastNameEmpty || isEmailEmpty || isPhoneEmpty || isBirthDateEmpty || isSchoolEmpty || isGradeEmpty;
+    return isNameEmpty || isLastNameEmpty || isEmailEmpty || isPhoneEmpty || isBirthDateEmpty || isSchoolEmpty;
   }
 
   const [user, setUser] = useState<User | null>(() => authStore.getUser());

@@ -23,7 +23,6 @@ public class UserViewModel
 
     public string? SchoolName { get; set; }
 
-    public int? Grade { get; set; }
 
     public bool IsApproved { get; set; }
 

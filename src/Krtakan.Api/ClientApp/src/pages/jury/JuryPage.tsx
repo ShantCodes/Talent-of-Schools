@@ -386,7 +386,7 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
         </div>
       )}
       <div className="w-full overflow-x-auto rounded-lg">
-        <Table headers={[t('common.profilePicture'), t('common.title'), t('common.author'), t('common.school'), t('common.document'), t('common.score')]} empty={!loading && items.length === 0}>
+        <Table headers={[t('common.profilePicture'), t('common.title'), t('common.author'), t('common.school'), 'Grade', t('common.document'), ...(isOnline ? ['Music sheet'] : []), t('common.score')]} empty={!loading && items.length === 0}>
           {items.map(participant => (
             <tr key={participant.id}>
               <td className={cell}>
@@ -402,6 +402,7 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
               <td className={`${cell} font-medium`}>{participant.title}</td>
               <td className={cell}>{participant.author}</td>
               <td className={cell}>{participant.school ?? '—'}</td>
+              <td className={cell}>{participant.grade ?? '—'}</td>
               <td className={cell}>
                 {participant.documentId
                   ? isOnline
@@ -409,6 +410,7 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
                     : <ImagePreview mediaId={participant.documentId} />
                   : <span className="text-fg-subtle">—</span>}
               </td>
+              {isOnline && <td className={cell}>{participant.musicSheetId ? <ImagePreview mediaId={participant.musicSheetId} /> : <span className="text-fg-subtle">—</span>}</td>}
               <td className={cell}>
                 {participant.score !== null && participant.score !== undefined && editingScoreId !== participant.id ? (
                   <span className="inline-flex flex-wrap items-center gap-2 font-semibold text-success">
@@ -486,6 +488,7 @@ function ParticipantScores({ eventId, isOnline }: { eventId: number; isOnline: b
               <th className="border p-2">#</th>
               <th className="border p-2">Name</th>
               <th className="border p-2">School</th>
+              <th className="border p-2">Grade</th>
               <th className="border p-2">Title</th>
               <th className="border p-2">Author</th>
             </tr>

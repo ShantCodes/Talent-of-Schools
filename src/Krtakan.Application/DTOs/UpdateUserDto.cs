@@ -10,7 +10,6 @@ public class UpdateUserDto
     public DateOnly? BirthDate { get; set; }
     public string Email { get; set; } = string.Empty;
     public int? SchoolId { get; set; }
-    public int? Grade { get; set; }    
     public string PhoneNumber { get; set; } = string.Empty;
     public Stream? ProfilePictureStream { get; set; }
     public string? ProfilePictureFileName { get; set; }

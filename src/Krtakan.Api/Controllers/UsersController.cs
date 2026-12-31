@@ -56,7 +56,6 @@ public class UsersController(IUserService userService) : ControllerBase
             LastName = request.LastName,
             BirthDate = request.BirthDate,
             SchoolId = request.SchoolId,
-            Grade = request.Grade,
             PhoneNumber = request.PhoneNumber,
             Email = request.Email
         };
